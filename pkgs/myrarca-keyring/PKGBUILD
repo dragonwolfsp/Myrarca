@@ -1,0 +1,23 @@
+# Your repo's own keyring package: the first package to publish.
+# It's how real repos (archlinux-keyring, archlinuxarm-keyring) hand out their signing keys:
+# once someone has it installed, a future key change is just a package update.
+#
+# Copy this folder to pkgs/myrarca-keyring/ in your PKGBUILD repo, then add:
+#   myrarca.gpg      your PUBLIC key:  gpg --export --armor <FINGERPRINT> > myrarca.gpg
+#   myrarca-trusted  one line:         <FINGERPRINT>:4:
+# and run `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
+
+pkgname=myrarca-keyring
+pkgver=20261219
+pkgrel=1
+pkgdesc='Signing keys for the myrarca package repository'
+arch=('any')
+license=('CC0-1.0')
+install=$pkgname.install
+source=('myrarca.gpg' 'myrarca-trusted')
+sha256sums=('SKIP' 'SKIP')   # replace with real sums: run `updpkgsums`
+
+package() {
+    install -Dm644 myrarca.gpg     "$pkgdir/usr/share/pacman/keyrings/myrarca.gpg"
+    install -Dm644 myrarca-trusted "$pkgdir/usr/share/pacman/keyrings/myrarca-trusted"
+}

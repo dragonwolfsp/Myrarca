@@ -1,0 +1,13 @@
+pkgbase = myrarca-keyring
+	pkgdesc = Signing keys for the myrarca package repository
+	pkgver = 20261219
+	pkgrel = 1
+	install = myrarca-keyring.install
+	arch = any
+	license = CC0-1.0
+	source = myrarca.gpg
+	source = myrarca-trusted
+	sha256sums = SKIP
+	sha256sums = SKIP
+
+pkgname = myrarca-keyring
