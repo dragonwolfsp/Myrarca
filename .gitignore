@@ -1,0 +1,10 @@
+# Written by the update workflow on every run; not part of the repo.
+new_ver.json
+old_ver.json
+updated.txt
+# makepkg leftovers if we test-build in a package folder
+pkgs/*/src/
+pkgs/*/pkg/
+pkgs/*/*.pkg.tar.*
+pkgs/*/*.tar.gz
+pkgs/*/*.minisig
