@@ -7,7 +7,7 @@ pkgbase = myrarca-keyring
 	license = CC0-1.0
 	source = myrarca.gpg
 	source = myrarca-trusted
-	sha256sums = SKIP
-	sha256sums = SKIP
+	sha256sums = cc67079fc0273ea732a105873eca2bb9d18880569c516a1fbc24fcb6f0ffd704
+	sha256sums = 76df38dd8ef10ad3f7b0206a2ce1cec6b0f33680fdb464caf2289360307ddb5e
 
 pkgname = myrarca-keyring

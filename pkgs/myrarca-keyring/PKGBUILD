@@ -7,15 +7,20 @@
 #   myrarca-trusted  one line:         <FINGERPRINT>:4:
 # and run `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
 
+# Maintainer: Anivara <your email>
+
+
 pkgname=myrarca-keyring
 pkgver=20261219
 pkgrel=1
 pkgdesc='Signing keys for the myrarca package repository'
 arch=('any')
+url='https://myrarca.dragonwolfsp.com'
 license=('CC0-1.0')
 install=$pkgname.install
 source=('myrarca.gpg' 'myrarca-trusted')
-sha256sums=('SKIP' 'SKIP')   # replace with real sums: run `updpkgsums`
+sha256sums=('cc67079fc0273ea732a105873eca2bb9d18880569c516a1fbc24fcb6f0ffd704'
+            '76df38dd8ef10ad3f7b0206a2ce1cec6b0f33680fdb464caf2289360307ddb5e')
 
 package() {
     install -Dm644 myrarca.gpg     "$pkgdir/usr/share/pacman/keyrings/myrarca.gpg"
