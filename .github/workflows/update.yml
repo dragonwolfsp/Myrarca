@@ -1,0 +1,62 @@
+# Checks upstream for new versions every hour and updates the PKGBUILDs.
+#   trusted packages (trusted.txt):  committed straight to your default branch
+#   everything else:                 one pull request per package, on branch update/<name>;
+#                                    newer versions replace that PR's contents
+# proddeb notices the new commit within 10 minutes and builds it.
+#
+# Free: GitHub Actions costs nothing on public repositories, Student plan or not.
+
+name: Check for package updates
+
+on:
+  schedule:
+    - cron: "23 * * * *"      # every hour, at :23 (on the hour is GitHub's busiest time)
+  workflow_dispatch: {}        # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write              # push trusted updates and update/* branches
+  pull-requests: write         # open and edit the PRs
+
+# Never two runs at once: they'd push over each other.
+concurrency:
+  group: package-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    container: docker.io/library/archlinux:base-devel   # makepkg needs Arch
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git github-cli jq nvchecker python-h2 pacman-contrib
+
+      - uses: actions/checkout@v7
+        with:
+          # Don't leave the token in .git/config, where the PKGBUILD step could read it.
+          persist-credentials: false
+
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # The only step that sees the token besides the last one. The token just lifts
+      # GitHub's API rate limit for nvchecker's GitHub lookups.
+      - name: Ask upstream for versions (nvchecker)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '[keys]\ngithub = "%s"\n' "$GITHUB_TOKEN" > "$RUNNER_TEMP/keys.toml"
+          nvchecker -c nvchecker.toml -k "$RUNNER_TEMP/keys.toml" || true
+          rm -f "$RUNNER_TEMP/keys.toml"
+          cat new_ver.json
+
+      # Runs PKGBUILD code (pkgver(), prepare(), downloads) as an unprivileged user,
+      # with no token anywhere in reach.
+      - name: Update PKGBUILDs
+        run: bash ci/update-packages.sh
+
+      - name: Commit trusted updates, open or refresh PRs for the rest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: bash ci/publish-updates.sh
