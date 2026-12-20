@@ -1,0 +1,30 @@
+# nvchecker: tells you when upstream has a new version of something you package.
+# Lives at the top of your PKGBUILD repo, next to pkgs/. Run it from there (see GUIDE.md step 10):
+#
+#   nvchecker -c nvchecker.toml     # look up every upstream version, write new_ver.json
+#   nvcmp -c nvchecker.toml         # list what changed since you last updated
+#   nvtake -c nvchecker.toml <name> # after updating a PKGBUILD.
+#
+# old_ver.json = versions you've packaged; new_ver.json = what upstream has now.
+# Commit old_ver.json so the record travels with the repo.
+
+[__config__]
+oldver = "old_ver.json"
+newver = "new_ver.json"
+
+# One section per package; the section name is what nvcmp and nvtake use.
+
+# Stable Paperback: the newest GitHub release (not the rolling "latest" dev release,
+# which is marked as a pre-release and skipped).
+[paperback]
+source = "github"
+github = "trypsynth/paperback"
+use_latest_release = true
+
+# Dev Paperback: Quin's CI re-uploads the "latest" release on every push to master, so its
+# tag never changes. The signature file's timestamp does, so watch that instead.
+# nvchecker shows it as seconds since 1970; `date -d @<number>` turns it into a date.
+[paperback-git]
+source = "regex"
+url = "https://github.com/trypsynth/paperback/releases/download/latest/paperback-x64.tar.gz.minisig"
+regex = 'timestamp:(\d+)'
