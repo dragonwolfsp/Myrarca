@@ -1,0 +1,6 @@
+post_install() {
+    cat <<'EOF'
+==> Paperback is updated through pacman. Its built-in updater can't replace files
+    under /usr, so turn off "Check for updates on startup" in Paperback's options.
+EOF
+}

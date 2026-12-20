@@ -1,0 +1,68 @@
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+#
+# Stable Paperback: repackages Quin's official Linux release builds (no compiling).
+# Each release is checked against Quin's minisign key before anything is packaged.
+# To update: change pkgver, set pkgrel=1, run `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`.
+
+pkgname=paperback
+pkgver=1.3.0
+pkgrel=1
+pkgdesc='Accessible, light-weight, cross-platform ebook and document reader'
+arch=('x86_64' 'aarch64')     # Quin publishes Linux builds for these two only
+url='https://github.com/trypsynth/paperback'
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'alsa-lib' 'libxkbcommon' 'libsm' 'libx11' 'libpng' 'zlib'
+         'wayland' 'pango' 'cairo' 'gdk-pixbuf2' 'glib2' 'at-spi2-core' 'gcc-libs' 'glibc'
+         'hicolor-icon-theme')
+optdepends=('tesseract: reading text from scanned pages (OCR)'
+            'sane: scanning documents')
+makedepends=('minisign')
+conflicts=('paperback-git')
+options=('!strip' '!debug')   # Quin's binaries are already stripped
+install=paperback.install
+
+# Quin's release-signing key, from crates/paperback/src/updater.rs (PAPERBACK_MINISIGN_KEY).
+_minisign_key='RWQasnbWXwK2dhno9ThUm8HONEIo85iiDBZvw3jlNs574QJHEkoRiGX7'
+_rel="https://github.com/trypsynth/paperback/releases/download/$pkgver"
+_raw="https://raw.githubusercontent.com/trypsynth/paperback/$pkgver"
+
+source=("$pkgname-$pkgver-LICENSE.md::$_raw/LICENSE.md"
+        "$pkgname-$pkgver.desktop::$_raw/paperback.desktop"
+        "$pkgname-$pkgver.png::$_raw/crates/paperback/assets/paperback.png"
+        'paperback.sh')
+source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$_rel/paperback-x64.tar.gz"
+               "$pkgname-$pkgver-x86_64.tar.gz.minisig::$_rel/paperback-x64.tar.gz.minisig")
+source_aarch64=("$pkgname-$pkgver-aarch64.tar.gz::$_rel/paperback-arm64.tar.gz"
+                "$pkgname-$pkgver-aarch64.tar.gz.minisig::$_rel/paperback-arm64.tar.gz.minisig")
+noextract=("$pkgname-$pkgver-x86_64.tar.gz" "$pkgname-$pkgver-aarch64.tar.gz")
+
+sha256sums=('5abe69b9817460d1938636cceb9cacf64c3aae9847183c1cec39de5646da64f0'
+            '84d2f005c31370651e4a64678ebb0091cfd244ede67e8fb55b0f44c63045b9a8'
+            'bfa24798413aa6c6d6444fa56002dfb7fe4428b9a4922de467d34125ad7d2f5c'
+            '14716ab027b8273b1f3de4aefae34115ffaafb15a7d0e1ff76af87d5b41f1c05')
+sha256sums_x86_64=('5a29d4303cd89e4ca1f8915a0b0d58132790eaec61b578ea53a7ea21a2eb9815'
+                   'd080c8f02a498cdf13b021deefad8a2e44be4b7e10462dbb93f128e2b1374a28')
+sha256sums_aarch64=('899ec52e9cd613f91bb03ad8a7e36703b57594a29602875ffb02d4f329c1cb5e'
+                    '3f1aaf0e5a6fbf42e77b8e409b18043323f152a84ce24cdf9b244b1a884febb7')
+
+prepare() {
+    local tarball="$pkgname-$pkgver-$CARCH.tar.gz"
+    # Proves the download is Quin's build, not something swapped in on GitHub or on the way.
+    minisign -V -P "$_minisign_key" -m "$tarball" -x "$tarball.minisig"
+
+    rm -rf bin && mkdir bin
+    bsdtar -xf "$tarball" -C bin
+
+    # Make sure the release really is the version this PKGBUILD says it is.
+    bin/pb --version | grep -q " $pkgver " \
+        || { echo "Expected version $pkgver, got: $(bin/pb --version)" >&2; return 1; }
+}
+
+package() {
+    install -Dm755 bin/paperback "$pkgdir/usr/lib/paperback/paperback"
+    install -Dm755 paperback.sh  "$pkgdir/usr/bin/paperback"
+    install -Dm755 bin/pb        "$pkgdir/usr/bin/pb"
+    install -Dm644 "$pkgname-$pkgver.desktop" "$pkgdir/usr/share/applications/paperback.desktop"
+    install -Dm644 "$pkgname-$pkgver.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/paperback.png"
+    install -Dm644 "$pkgname-$pkgver-LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

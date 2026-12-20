@@ -1,0 +1,80 @@
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+#
+# Development Paperback: repackages Quin's "Development Build", which his CI rebuilds from master
+# on every push (the rolling GitHub release tagged `latest`). No compiling.
+# Every download is checked against Quin's minisign key, so the checksums can stay SKIP:
+# the files change with every dev build, but only Quin can sign them.
+#
+# The version is worked out at build time (pkgver below), e.g. 1.3.0.r202612200409.g37ab513:
+#   1.3.0         the version master's code reports
+#   202612200409  when Quin's CI signed this dev build (UTC)
+#   37ab513       the master commit it was built from
+# nvchecker (nvchecker.toml at the top of the repo) tells you when a new dev build is out.
+# To update: `makepkg -o` (downloads it and rewrites pkgver above), then
+# `makepkg --printsrcinfo > .SRCINFO`, commit and push.
+
+pkgname=paperback-git
+pkgver=1.3.0.r202612200409.g37ab513
+pkgrel=1
+pkgdesc='Accessible, light-weight, cross-platform ebook and document reader (development build from master)'
+arch=('x86_64' 'aarch64')     # Quin publishes Linux builds for these two only
+url='https://github.com/trypsynth/paperback'
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'alsa-lib' 'libxkbcommon' 'libsm' 'libx11' 'libpng' 'zlib'
+         'wayland' 'pango' 'cairo' 'gdk-pixbuf2' 'glib2' 'at-spi2-core' 'gcc-libs' 'glibc'
+         'hicolor-icon-theme')
+optdepends=('tesseract: reading text from scanned pages (OCR)'
+            'sane: scanning documents')
+makedepends=('minisign')
+provides=("paperback=${pkgver%%.r*}")
+conflicts=('paperback')
+options=('!strip' '!debug')
+install=paperback.install
+
+_minisign_key='RWQasnbWXwK2dhno9ThUm8HONEIo85iiDBZvw3jlNs574QJHEkoRiGX7'
+_rel='https://github.com/trypsynth/paperback/releases/download/latest'
+_raw='https://raw.githubusercontent.com/trypsynth/paperback/master'
+
+# The x64 signature is downloaded on every architecture: its timestamp is the build's version
+# stamp, so x86_64 and aarch64 packages get the same version.
+source=("paperback-dev-LICENSE.md::$_raw/LICENSE.md"
+        "paperback-dev.desktop::$_raw/paperback.desktop"
+        "paperback-dev.png::$_raw/crates/paperback/assets/paperback.png"
+        "paperback-dev-stamp.minisig::$_rel/paperback-x64.tar.gz.minisig"
+        'paperback.sh')
+source_x86_64=("paperback-dev-x86_64.tar.gz::$_rel/paperback-x64.tar.gz"
+               "paperback-dev-x86_64.tar.gz.minisig::$_rel/paperback-x64.tar.gz.minisig")
+source_aarch64=("paperback-dev-aarch64.tar.gz::$_rel/paperback-arm64.tar.gz"
+                "paperback-dev-aarch64.tar.gz.minisig::$_rel/paperback-arm64.tar.gz.minisig")
+noextract=('paperback-dev-x86_64.tar.gz' 'paperback-dev-aarch64.tar.gz')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+sha256sums_x86_64=('SKIP' 'SKIP')
+sha256sums_aarch64=('SKIP' 'SKIP')
+
+prepare() {
+    local tarball="paperback-dev-$CARCH.tar.gz"
+    minisign -V -P "$_minisign_key" -m "$tarball" -x "$tarball.minisig"
+
+    rm -rf bin && mkdir bin
+    bsdtar -xf "$tarball" -C bin
+}
+
+pkgver() {
+    # `pb --version` prints e.g. "pb 1.3.0 (37ab513)".
+    local base commit ts
+    read -r _ base commit < <(bin/pb --version)
+    commit=${commit//[()]/}
+    # The signature's trusted comment holds "timestamp:<seconds since 1970>".
+    ts=$(grep -o 'timestamp:[0-9]*' paperback-dev-stamp.minisig | cut -d: -f2)
+    [ -n "$base" ] && [ -n "$commit" ] && [ -n "$ts" ] || return 1
+    printf '%s.r%s.g%s' "$base" "$(date -u -d "@$ts" +%Y%m%d%H%M)" "$commit"
+}
+
+package() {
+    install -Dm755 bin/paperback "$pkgdir/usr/lib/paperback/paperback"
+    install -Dm755 paperback.sh  "$pkgdir/usr/bin/paperback"
+    install -Dm755 bin/pb        "$pkgdir/usr/bin/pb"
+    install -Dm644 paperback-dev.desktop "$pkgdir/usr/share/applications/paperback.desktop"
+    install -Dm644 paperback-dev.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/paperback.png"
+    install -Dm644 paperback-dev-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
