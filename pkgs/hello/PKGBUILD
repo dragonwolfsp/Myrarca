@@ -1,0 +1,32 @@
+# Test package: GNU hello, a tiny C program that builds on every architecture.
+# Use it to check the whole pipeline (x86_64 + i686 on proddeb, aarch64 on the Pis).
+# Copy to pkgs/hello/, run `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO`, commit, push.
+
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+
+pkgname=hello
+pkgver=2.12.3
+pkgrel=1
+pkgdesc='GNU hello: prints a friendly greeting (pipeline test package)'
+arch=('x86_64' 'i686' 'aarch64')
+url='https://www.gnu.org/software/hello/'
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("https://ftp.gnu.org/gnu/hello/hello-$pkgver.tar.gz")
+sha256sums=('0d5f60154382fee10b114a1c34e785d8b1f492073ae2d3a6f7b147687b366aa0')
+
+build() {
+    cd "hello-$pkgver"
+    ./configure --prefix=/usr
+    make
+}
+
+check() {
+    cd "hello-$pkgver"
+    make check
+}
+
+package() {
+    cd "hello-$pkgver"
+    make DESTDIR="$pkgdir" install
+}
