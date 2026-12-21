@@ -1,0 +1,27 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Used to build Linda's user guide. Pure Python (arch=any).
+
+pkgname=python-mdx-truly-sane-lists
+_name=mdx_truly_sane_lists
+pkgver=1.3
+pkgrel=1
+pkgdesc='Python-Markdown extension for saner list handling'
+arch=('any')
+url='https://github.com/radude/mdx_truly_sane_lists'
+license=('MIT')
+depends=('python' 'python-markdown')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/mdx-truly-sane-lists/$_name-$pkgver.tar.gz")
+sha256sums=('b661022df7520a1e113af7c355c62216b384c867e4f59fb8ee7ad511e6e77f45')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

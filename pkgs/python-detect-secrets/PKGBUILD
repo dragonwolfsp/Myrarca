@@ -1,0 +1,28 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Linda uses it to keep passwords and keys out of its log. Pure Python (arch=any).
+# Also installs the detect-secrets and detect-secrets-hook commands.
+
+pkgname=python-detect-secrets
+_name=detect_secrets
+pkgver=1.5.0
+pkgrel=1
+pkgdesc='Detect secrets (passwords, keys) in text'
+arch=('any')
+url='https://github.com/Yelp/detect-secrets'
+license=('Apache-2.0')
+depends=('python' 'python-yaml' 'python-requests')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/detect-secrets/$_name-$pkgver.tar.gz")
+sha256sums=('6bb46dcc553c10df51475641bb30fd69d25645cc12339e46c824c1e0c388898a')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

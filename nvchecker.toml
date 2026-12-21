@@ -107,3 +107,33 @@ pypi = "py-espeak-ng"
 [linda-keyd]
 source = "cmd"
 cmd = "curl -fsS https://api.github.com/repos/getlinda/linda/commits/linda-keyd | jq -r '(.commit.committer.date[:10] | gsub(\"-\"; \"\")) + \".g\" + .sha[:7]'"
+
+# --- Batch 6: Linda's Python libraries -------------------------------------------------------
+
+[python-schedule]
+source = "pypi"
+pypi = "schedule"
+
+[python-fast-diff-match-patch]
+source = "pypi"
+pypi = "fast-diff-match-patch"
+
+[python-fuzzysearch]
+source = "pypi"
+pypi = "fuzzysearch"
+
+[python-detect-secrets]
+source = "pypi"
+pypi = "detect-secrets"
+
+[python-mdx-truly-sane-lists]
+source = "pypi"
+pypi = "mdx-truly-sane-lists"
+
+[python-markdown-link-attr-modifier]
+source = "pypi"
+pypi = "markdown-link-attr-modifier"
+
+[python-l2m4m]
+source = "pypi"
+pypi = "l2m4m"

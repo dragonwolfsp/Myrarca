@@ -1,0 +1,27 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Used to build Linda's user guide. Pure Python (arch=any).
+
+pkgname=python-markdown-link-attr-modifier
+_name=markdown_link_attr_modifier
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Python-Markdown extension to set link attributes (new tab, rel)'
+arch=('any')
+url='https://github.com/Phuker/markdown_link_attr_modifier'
+license=('GPL-3.0-only')
+depends=('python' 'python-markdown')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/markdown-link-attr-modifier/$_name-$pkgver.tar.gz")
+sha256sums=('18df49a9fe7b5c87dad50b75c2a2299ae40c65674f7b1263fb12455f5df7ac99')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

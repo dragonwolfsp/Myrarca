@@ -1,0 +1,31 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Linda's fuzzy search. Has optional C speedups, built per architecture; the package
+# fails instead of silently shipping without them.
+
+pkgname=python-fuzzysearch
+_name=fuzzysearch
+pkgver=0.8.1
+pkgrel=1
+pkgdesc='Find parts of long text or data that approximately match a pattern'
+arch=('x86_64' 'i686' 'aarch64')
+url='https://github.com/taleinat/fuzzysearch'
+license=('MIT')
+depends=('python' 'python-attrs' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/fuzzysearch/$_name-$pkgver.tar.gz")
+sha256sums=('e5f50962c6b1c3dfc6c8cdfd5e2604838c95cb10118e4cab518e5292e9e0b1c6')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    # setup.py quietly falls back to pure Python if compiling fails; make that a build failure.
+    local so; so=$(find "$pkgdir" -name '_common*.so' | head -n1)
+    [ -n "$so" ] || { echo "ERROR: the C extension was not built"; return 1; }
+}

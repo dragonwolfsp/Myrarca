@@ -1,0 +1,17 @@
+pkgbase = python-markdown-link-attr-modifier
+	pkgdesc = Python-Markdown extension to set link attributes (new tab, rel)
+	pkgver = 0.2.1
+	pkgrel = 1
+	url = https://github.com/Phuker/markdown_link_attr_modifier
+	arch = any
+	license = GPL-3.0-only
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-markdown
+	source = https://files.pythonhosted.org/packages/source/m/markdown-link-attr-modifier/markdown_link_attr_modifier-0.2.1.tar.gz
+	sha256sums = 18df49a9fe7b5c87dad50b75c2a2299ae40c65674f7b1263fb12455f5df7ac99
+
+pkgname = python-markdown-link-attr-modifier

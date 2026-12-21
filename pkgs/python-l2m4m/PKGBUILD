@@ -1,0 +1,27 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Used to build Linda's user guide (maths in the guide becomes MathML). Pure Python (arch=any).
+
+pkgname=python-l2m4m
+_name=l2m4m
+pkgver=1.0.4
+pkgrel=1
+pkgdesc='LaTeX to MathML extension for Python-Markdown'
+arch=('any')
+url='https://gitlab.com/parcifal/l2m4m'
+license=('GPL-3.0-only')
+depends=('python' 'python-markdown' 'python-latex2mathml')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/l2m4m/$_name-$pkgver.tar.gz")
+sha256sums=('7fc451edb281604c1eb9d6fa626a8cce874e8a0d3641cca581c20b7544f51396')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

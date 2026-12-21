@@ -1,0 +1,18 @@
+pkgbase = python-detect-secrets
+	pkgdesc = Detect secrets (passwords, keys) in text
+	pkgver = 1.5.0
+	pkgrel = 1
+	url = https://github.com/Yelp/detect-secrets
+	arch = any
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-yaml
+	depends = python-requests
+	source = https://files.pythonhosted.org/packages/source/d/detect-secrets/detect_secrets-1.5.0.tar.gz
+	sha256sums = 6bb46dcc553c10df51475641bb30fd69d25645cc12339e46c824c1e0c388898a
+
+pkgname = python-detect-secrets

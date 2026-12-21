@@ -1,0 +1,27 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Linda uses it for timed jobs. Pure Python (arch=any).
+
+pkgname=python-schedule
+_name=schedule
+pkgver=1.2.2
+pkgrel=1
+pkgdesc='Python job scheduling for humans'
+arch=('any')
+url='https://github.com/dbader/schedule'
+license=('MIT')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/schedule/$_name-$pkgver.tar.gz")
+sha256sums=('15fe9c75fe5fd9b9627f3f19cc0ef1420508f9f9a46f45cd0769ef75ede5f0b7')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
