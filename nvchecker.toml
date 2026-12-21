@@ -28,3 +28,22 @@ use_latest_release = true
 source = "regex"
 url = "https://github.com/trypsynth/paperback/releases/download/latest/paperback-x64.tar.gz.minisig"
 regex = 'timestamp:(\d+)'
+
+# --- AccessGram group.
+
+# Telethon and cryptg: newest release on PyPI.
+[python-telethon]
+source = "pypi"
+pypi = "telethon"
+
+[python-cryptg]
+source = "pypi"
+pypi = "cryptg"
+
+# AccessGram has no releases: watch the newest commit on main. The workflow then lets the
+# PKGBUILD's pkgver() work out the real version (e.g. 0.1.0.r37.g1234abc).
+[accessgram-git]
+source = "git"
+git = "https://github.com/destructatron/AccessGram.git"
+branch = "main"
+use_commit = true

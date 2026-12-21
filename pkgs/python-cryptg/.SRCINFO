@@ -1,0 +1,23 @@
+pkgbase = python-cryptg
+	pkgdesc = Cryptographic utilities for Telegram (fast AES-IGE for Telethon), written in Rust
+	pkgver = 0.6.1
+	pkgrel = 1
+	url = https://github.com/cher-nov/cryptg
+	arch = x86_64
+	arch = aarch64
+	license = CC0-1.0
+	license = MIT
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-setuptools-rust
+	makedepends = python-wheel
+	makedepends = rust
+	depends = python
+	depends = gcc-libs
+	depends = glibc
+	source = https://files.pythonhosted.org/packages/source/c/cryptg/cryptg-0.6.1.tar.gz
+	sha256sums = f11c256e02a31a8e1f843de309e8e08b522cfc504f18206200c50d048f7ebb38
+
+pkgname = python-cryptg

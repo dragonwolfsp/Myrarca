@@ -1,0 +1,33 @@
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+#
+# Telethon: the Python Telegram client library AccessGram is built on. Pure Python, so it's
+# arch=any: built once on x86_64 (copied to aarch64) and once on i686 (archlinux32's own Python).
+# Not in Arch's repos; BlackArch has a copy, but Jenux users shouldn't need BlackArch for this.
+# nvchecker watches PyPI; the GitHub workflow bumps pkgver and the checksum.
+
+pkgname=python-telethon
+_name=telethon
+pkgver=1.46.0
+pkgrel=1
+pkgdesc='Pure Python 3 MTProto API Telegram client library, for bots too'
+arch=('any')
+url='https://github.com/LonamiWebs/Telethon'
+license=('MIT')
+depends=('python' 'python-pyaes' 'python-rsa')
+makedepends=('python-build' 'python-installer' 'python-hatchling')
+optdepends=('python-cryptg: much faster encryption, so large downloads and uploads are quicker'
+            'python-pillow: send images with the right size and type'
+            'python-aiohttp: download files from URLs')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('8357f5719376a9c1ddf0999136a44594a5b21b453647f1e146c169483b6a67df')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

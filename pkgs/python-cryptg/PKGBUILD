@@ -1,0 +1,40 @@
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+#
+# cryptg: Telethon's optional encryption speed-up, written in Rust. Without it Telethon still
+# works, just slower on big files.
+# x86_64 and aarch64 only: it needs Rust 1.85 or newer (for pyo3), and archlinux32 has 1.81.
+# The Rust crates are downloaded in prepare() (exact versions from upstream's Cargo.lock),
+# so build() itself needs no network.
+
+pkgname=python-cryptg
+_name=cryptg
+pkgver=0.6.1
+pkgrel=1
+pkgdesc='Cryptographic utilities for Telegram (fast AES-IGE for Telethon), written in Rust'
+arch=('x86_64' 'aarch64')
+url='https://github.com/cher-nov/cryptg'
+license=('CC0-1.0' 'MIT' 'Apache-2.0')   # cryptg; bundled grammers-crypto; bundled pyo3
+depends=('python' 'gcc-libs' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-setuptools-rust'
+             'python-wheel' 'rust')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('f11c256e02a31a8e1f843de309e8e08b522cfc504f18206200c50d048f7ebb38')
+
+prepare() {
+    cd "$_name-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+}
+
+build() {
+    cd "$_name-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable CARGO_NET_OFFLINE=true
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 LICENSES/* -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,20 @@
+pkgbase = python-telethon
+	pkgdesc = Pure Python 3 MTProto API Telegram client library, for bots too
+	pkgver = 1.46.0
+	pkgrel = 1
+	url = https://github.com/LonamiWebs/Telethon
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-hatchling
+	depends = python
+	depends = python-pyaes
+	depends = python-rsa
+	optdepends = python-cryptg: much faster encryption, so large downloads and uploads are quicker
+	optdepends = python-pillow: send images with the right size and type
+	optdepends = python-aiohttp: download files from URLs
+	source = https://files.pythonhosted.org/packages/source/t/telethon/telethon-1.46.0.tar.gz
+	sha256sums = 8357f5719376a9c1ddf0999136a44594a5b21b453647f1e146c169483b6a67df
+
+pkgname = python-telethon
