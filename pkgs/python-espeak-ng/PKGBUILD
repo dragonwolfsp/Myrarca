@@ -8,7 +8,7 @@
 pkgname=python-espeak-ng
 _name=py-espeak-ng
 pkgver=0.1.8
-pkgrel=1
+pkgrel=2
 pkgdesc='Python interface for the eSpeak NG speech synthesizer'
 arch=('any')
 url='https://github.com/gooofy/py-espeak-ng'
@@ -18,6 +18,15 @@ depends=('python' 'espeak-ng')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 sha256sums=('749f7c802caf2d314e0091552c689325da31ded738bfdfef4c1ae0cb5ecfbddd')
+
+prepare() {
+    cd "$_name-$pkgver"
+    # The default voice is "english-us", an old eSpeak name that espeak-ng 1.52 no longer has.
+    # espeak-ng then fails, and the wrapper swallows the error (it captures the output), so
+    # ESpeakNG().say() is silent. Use the current name.
+    sed -i "s/voice       = 'english-us'/voice       = 'en-us'/" espeakng/__init__.py
+    grep -q "voice       = 'en-us'" espeakng/__init__.py
+}
 
 build() {
     cd "$_name-$pkgver"

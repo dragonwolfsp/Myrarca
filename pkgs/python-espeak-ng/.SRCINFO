@@ -1,7 +1,7 @@
 pkgbase = python-espeak-ng
 	pkgdesc = Python interface for the eSpeak NG speech synthesizer
 	pkgver = 0.1.8
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/gooofy/py-espeak-ng
 	arch = any
 	license = Apache-2.0
