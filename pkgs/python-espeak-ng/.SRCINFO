@@ -1,0 +1,17 @@
+pkgbase = python-espeak-ng
+	pkgdesc = Python interface for the eSpeak NG speech synthesizer
+	pkgver = 0.1.8
+	pkgrel = 1
+	url = https://github.com/gooofy/py-espeak-ng
+	arch = any
+	license = Apache-2.0
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = espeak-ng
+	source = https://files.pythonhosted.org/packages/source/p/py-espeak-ng/py-espeak-ng-0.1.8.tar.gz
+	sha256sums = 749f7c802caf2d314e0091552c689325da31ded738bfdfef4c1ae0cb5ecfbddd
+
+pkgname = python-espeak-ng

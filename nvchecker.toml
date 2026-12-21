@@ -93,3 +93,9 @@ pypi = "questionary"
 [python-dataclass-click]
 source = "pypi"
 pypi = "dataclass-click"
+
+# --- Batch 4 ---------------------------------------------------------------------------------
+
+[python-espeak-ng]
+source = "pypi"
+pypi = "py-espeak-ng"

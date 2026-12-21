@@ -1,0 +1,31 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# py-espeak-ng by Guenter Bartsch (gooofy): a small pure-Python wrapper that runs the
+# espeak-ng command (no compiled parts), so arch=any and it builds for all three arches.
+# Same name as the AUR package (GPereira's), so it replaces that one cleanly.
+# Tested on Python 3.14: voice list, IPA output (g2p) and WAV synthesis all work.
+
+pkgname=python-espeak-ng
+_name=py-espeak-ng
+pkgver=0.1.8
+pkgrel=1
+pkgdesc='Python interface for the eSpeak NG speech synthesizer'
+arch=('any')
+url='https://github.com/gooofy/py-espeak-ng'
+license=('Apache-2.0')
+depends=('python' 'espeak-ng')
+# old archlinux32 setuptools also needs wheel to build
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('749f7c802caf2d314e0091552c689325da31ded738bfdfef4c1ae0cb5ecfbddd')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
