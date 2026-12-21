@@ -1,7 +1,7 @@
 pkgbase = python-telethon
 	pkgdesc = Pure Python 3 MTProto API Telegram client library, for bots too
 	pkgver = 1.46.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/LonamiWebs/Telethon
 	arch = any
 	license = MIT

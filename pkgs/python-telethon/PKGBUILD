@@ -1,4 +1,4 @@
-# Maintainer: Animmyrath <contact@dragonwolfsp.com>
+# Maintainer: Anivara <your email>
 #
 # Telethon: the Python Telegram client library AccessGram is built on. Pure Python, so it's
 # arch=any: built once on x86_64 (copied to aarch64) and once on i686 (archlinux32's own Python).
@@ -8,7 +8,7 @@
 pkgname=python-telethon
 _name=telethon
 pkgver=1.46.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Pure Python 3 MTProto API Telegram client library, for bots too'
 arch=('any')
 url='https://github.com/LonamiWebs/Telethon'
@@ -20,6 +20,14 @@ optdepends=('python-cryptg: much faster encryption, so large downloads and uploa
             'python-aiohttp: download files from URLs')
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 sha256sums=('8357f5719376a9c1ddf0999136a44594a5b21b453647f1e146c169483b6a67df')
+
+prepare() {
+    cd "$_name-$pkgver"
+    # pyproject.toml asks for a build hook (hatch_build.py) that generates the Telegram API code
+    # from telethon_generator/. The PyPI tarball leaves both out, because the generated code is
+    # already in telethon/tl/, so the hook isn't needed: drop it.
+    sed -i '/^\[tool\.hatch\.build\.hooks\.custom\]/d' pyproject.toml
+}
 
 build() {
     cd "$_name-$pkgver"
