@@ -1,0 +1,15 @@
+post_install() {
+    echo ">>> The package ships the upstream default certificate, whose private key is public."
+    echo ">>> Make your own before exposing the server:  sudo NVDARemoteCertificate"
+    echo ">>> (or use NVDARemoteCertificate-letsencrypt as a certbot hook)."
+    echo ">>> Settings: /etc/NVDARemoteServer.conf   Port: 6837"
+    echo ">>> Start it:  sudo systemctl enable --now NVDARemoteServer"
+}
+
+post_upgrade() {
+    echo ">>> Restart to load the new version:  sudo systemctl try-restart NVDARemoteServer"
+}
+
+pre_remove() {
+    systemctl disable --now NVDARemoteServer.service >/dev/null 2>&1 || true
+}

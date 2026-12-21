@@ -1,0 +1,20 @@
+pkgbase = nvda-remote-server
+	pkgdesc = Relay server for the NVDA Remote add-on
+	pkgver = 2.5
+	pkgrel = 1
+	url = https://github.com/jmdaweb/NVDARemoteServer
+	install = nvda-remote-server.install
+	arch = any
+	license = GPL-2.0-only
+	depends = python
+	depends = openssl
+	depends = bash
+	provides = NVDARemoteServer
+	conflicts = NVDARemoteServer
+	conflicts = nvda-remote-server-git
+	backup = etc/NVDARemoteServer.conf
+	backup = usr/share/NVDARemoteServer/server.pem
+	source = NVDARemoteServer-2.5-src.zip::https://github.com/jmdaweb/NVDARemoteServer/releases/download/release-2.5/NVDARemoteServer-2.5-src.zip
+	sha256sums = feea8f4bd95ed59be9a989a7e97b04c2d00bbbd6782e944ec705f8ee6fa6fcfb
+
+pkgname = nvda-remote-server

@@ -1,0 +1,16 @@
+pkgbase = python-dataclass-click
+	pkgdesc = Define click command-line options with dataclasses
+	pkgver = 1.0.4
+	pkgrel = 1
+	url = https://pypi.org/project/dataclass-click/
+	arch = any
+	license = BSD-3-Clause
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-poetry-core
+	depends = python
+	depends = python-click
+	source = https://files.pythonhosted.org/packages/source/d/dataclass-click/dataclass_click-1.0.4.tar.gz
+	sha256sums = 10e7de638dd9e68ae9abd5086f61d8ddee42b1873a70f5fd9fd2167856afac11
+
+pkgname = python-dataclass-click

@@ -1,0 +1,37 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# NVDA Remote relay server by Jose Manuel Delicado (jmdaweb), the same server as the
+# jmdaweb/nvda-remote-server Docker image. Pure Python, so arch=any (all three arches).
+# Built from his release source zip (checksummed), using his systemd unit and control script.
+# Upstream's own Arch package is named NVDARemoteServer; Jenux has nvda-remote-server-git.
+# They install the same files, so this conflicts with both.
+
+pkgname=nvda-remote-server
+_name=NVDARemoteServer
+pkgver=2.5
+pkgrel=1
+pkgdesc='Relay server for the NVDA Remote add-on'
+arch=('any')
+url='https://github.com/jmdaweb/NVDARemoteServer'
+license=('GPL-2.0-only')
+depends=('python' 'openssl' 'bash')
+provides=("$_name")
+conflicts=("$_name" 'nvda-remote-server-git')
+# server.pem: NVDARemoteCertificate replaces it with your own certificate; keep that on upgrade.
+backup=('etc/NVDARemoteServer.conf'
+        'usr/share/NVDARemoteServer/server.pem')
+install=nvda-remote-server.install
+source=("$_name-$pkgver-src.zip::$url/releases/download/release-$pkgver/$_name-$pkgver-src.zip")
+sha256sums=('feea8f4bd95ed59be9a989a7e97b04c2d00bbbd6782e944ec705f8ee6fa6fcfb')
+
+package() {
+    local share="$pkgdir/usr/share/$_name"
+    install -Dm644 server.py options.py daemon.py server.pem -t "$share/"
+    install -Dm755 systemd/$_name NVDARemoteCertificate NVDARemoteCertificate-letsencrypt \
+        -t "$pkgdir/usr/bin/"
+    install -Dm644 systemd/$_name.service -t "$pkgdir/usr/lib/systemd/system/"
+    install -Dm644 $_name.conf -t "$pkgdir/etc/"
+    install -Dm644 manual/*.1 -t "$pkgdir/usr/share/man/man1/"
+    install -Dm644 manual/*.5 -t "$pkgdir/usr/share/man/man5/"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

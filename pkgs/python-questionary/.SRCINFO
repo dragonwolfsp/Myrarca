@@ -1,0 +1,16 @@
+pkgbase = python-questionary
+	pkgdesc = Library for building pretty interactive command-line prompts
+	pkgver = 2.1.1
+	pkgrel = 1
+	url = https://github.com/tmbo/questionary
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-poetry-core
+	depends = python
+	depends = python-prompt_toolkit
+	source = https://files.pythonhosted.org/packages/source/q/questionary/questionary-2.1.1.tar.gz
+	sha256sums = 3d7e980292bb0107abaa79c68dd3eee3c561b83a0f89ae482860b181c8bd412d
+
+pkgname = python-questionary

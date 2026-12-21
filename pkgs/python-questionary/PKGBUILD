@@ -1,0 +1,27 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# questionary: interactive command-line prompts; gamdl needs it. Pure Python (arch=any).
+
+pkgname=python-questionary
+_name=questionary
+pkgver=2.1.1
+pkgrel=1
+pkgdesc='Library for building pretty interactive command-line prompts'
+arch=('any')
+url='https://github.com/tmbo/questionary'
+license=('MIT')
+depends=('python' 'python-prompt_toolkit')
+makedepends=('python-build' 'python-installer' 'python-poetry-core')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('3d7e980292bb0107abaa79c68dd3eee3c561b83a0f89ae482860b181c8bd412d')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
