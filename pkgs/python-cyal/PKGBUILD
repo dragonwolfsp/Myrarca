@@ -1,4 +1,4 @@
-# Maintainer: Animmyrath (contact@dragonwolfsp.com>
+# Maintainer: Animmyrath <contact@dragonwolfsp.com>
 #
 # cyal: Python bindings for OpenAL (3D audio), written in Cython. Compiled per arch.
 # Michael's prebuilt wheels on PyPI stop at Python 3.12 and Arch has 3.14, so this builds from
@@ -19,6 +19,14 @@ makedepends=('python-build' 'python-installer' 'python-scikit-build-core' 'cytho
              'ninja')
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 sha256sums=('9a572a37b1fadc2bc413c2bc6c1934da426bc2d393da0dd9668155e9b44ad3f6')
+
+prepare() {
+    cd "$_name-$pkgver"
+    # Upstream uses the old scikit-build-core setting names, which versions 0.8+ reject
+    # ("Use cmake.version instead of cmake.minimum-version"). Rename them.
+    sed -i -e 's/^cmake\.minimum-version = "\(.*\)"/cmake.version = ">=\1"/' \
+           -e 's/^ninja\.minimum-version = "\(.*\)"/ninja.version = ">=\1"/' pyproject.toml
+}
 
 build() {
     cd "$_name-$pkgver"
