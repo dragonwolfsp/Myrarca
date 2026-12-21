@@ -13,7 +13,7 @@
 pkgname=linda-keyd
 pkgver=20261128.gd599448
 _commit=${pkgver##*.g}
-pkgrel=1
+pkgrel=2
 pkgdesc="Linda's key capture helper, which the screen reader needs to take keys on Wayland"
 arch=('x86_64' 'aarch64')
 url='https://github.com/getlinda/linda'
@@ -43,11 +43,20 @@ check() {
     cd linda-$_commit*/engine
     export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
     # Upstream's own check: the logic against a mocked device layer, no real keyboards touched.
-    cargo test --frozen --release --package linda-keyd
+    # Three tests need the kernel's SO_PEERPIDFD (Linux 6.5+). Builds run in containers, which use the build host's kernel.
+    # (The helper itself falls back on older kernels; Arch's kernels all have it.)
+    local skip=()
+    if [ "$(vercmp "$(uname -r | cut -d- -f1)" 6.5)" -lt 0 ]; then
+        echo "kernel $(uname -r) is older than 6.5: skipping the three pidfd tests"
+        skip=(--skip peer::tests::the_peer_of_a_socket_is_the_process_that_connected
+              --skip server::tests::a_caller_that_ended_before_it_said_hello_is_judged_as_ended
+              --skip server::tests::the_process_held_from_accept_is_the_one_that_connected)
+    fi
+    cargo test --frozen --release --package linda-keyd -- "${skip[@]}"
 }
 
 package() {
-    cd linda-$_commit*
+    cd linda-$_commit*/
     install -Dm755 engine/target/release/linda-keyd "$pkgdir/usr/lib/linda/linda-keyd"
     sed 's|@KEYD@|/usr/lib/linda/linda-keyd|' linux/keyd/linda-keyd.service.in |
         install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/system/linda-keyd.service"

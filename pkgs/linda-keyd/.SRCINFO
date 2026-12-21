@@ -1,7 +1,7 @@
 pkgbase = linda-keyd
 	pkgdesc = Linda's key capture helper, which the screen reader needs to take keys on Wayland
 	pkgver = 20261128.gd599448
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/getlinda/linda
 	install = linda-keyd.install
 	arch = x86_64
