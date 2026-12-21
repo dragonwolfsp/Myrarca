@@ -1,0 +1,214 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# Linda: NVDA, the screen reader, on Linux (getlinda/linda). Built from main without Nix,
+# following upstream's own build (nix/linda.nix and packaging/obs/linda.spec.in).
+# x86_64 and aarch64 only: Linda needs Python 3.13+ (archlinux32 has 3.11).
+#
+# Bundled in /usr/lib/linda/, so nothing on the system is replaced:
+#   espeak-ng/  NVDA's eSpeak NG fork, built as NVDA builds it (no audio output of its own),
+#               with Linda's say-all patch (nix/patches/espeak-keep-tags-after-full-stop.patch)
+#   openevv/    Mudb0y's Eloquence reimplementation and its NVDA driver, with Linda's patches
+#   python/     configobj at the unreleased commit NVDA pins (5.0.9 lacks something it uses)
+# Plus NVDA's CLDR symbol dictionaries, used at build time.
+#
+# PINS: Linda pins exact commits of those in its Nix files. The _*_commit lines below must
+# match. prepare() checks them and stops with a message naming the one that moved. To update:
+# copy the new commit from the named file, then run updpkgsums.
+#
+# The key capture helper (Wayland) is its own package, linda-keyd; this one doesn't ship it.
+
+pkgname=linda-git
+pkgver=2026.3.1.r1867.g07dd399
+pkgrel=1
+pkgdesc='NVDA screen reader on Linux (Linda)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/getlinda/linda'
+license=('GPL-2.0-or-later' 'GPL-3.0-or-later' 'MIT' 'BSD-3-Clause')
+depends=('python' 'python-wxpython>=1:4.3.2' 'python-gobject' 'gtk3' 'at-spi2-core' 'librsvg'
+         'dconf' 'pipewire' 'icu' 'liblouis' 'gcc-libs' 'glibc'
+         'python-cryptography' 'python-detect-secrets' 'python-markdown' 'python-nh3'
+         'python-pyphen' 'python-regex' 'python-requests' 'python-schedule' 'python-pyserial'
+         'python-url-normalize' 'python-xkbcommon' 'python-xlib' 'python-pywayland'
+         'python-fast-diff-match-patch' 'python-fuzzysearch')
+makedepends=('git' 'meson' 'ninja' 'cargo' 'clang' 'cmake' 'gettext'
+             'python-lxml' 'python-l2m4m' 'python-markdown-link-attr-modifier'
+             'python-mdx-gh-links' 'python-mdx-truly-sane-lists' 'python-pymdown-extensions')
+optdepends=('linda-keyd: keyboard commands on Wayland (update it together with Linda)'
+            'python-bleak: Bluetooth LE braille displays')
+provides=('linda')
+conflicts=('linda')
+install=linda-git.install
+options=('!lto')
+
+_espeak_commit=b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc     # nix/espeak-ng.nix
+_sonic_commit=b93885dcb70aae50c6f76b0fe4e0868f029a077e      # nix/espeak-ng.nix
+_cldr_commit=98f615984e19cfe94909ee414986e146982c2a79       # nix/nvda-cldr.nix
+_openevv_commit=7ffd7549e985a46ac1dcb0264c95b9111cbde304    # flake.nix
+_configobj_commit=9c8a0a80c767bf8a3d6493ed01df6c351bddca42  # nix/configobj.nix
+_openevv_langs='enus engb dede eses esus frfr frca itit plpl jajp fifi ptbr'  # nix/openevv-libeci.nix
+
+source=("linda::git+$url.git#branch=main"
+        "espeak-ng-$_espeak_commit.tar.gz::https://github.com/nvaccess/espeak-ng/archive/$_espeak_commit.tar.gz"
+        "sonic-$_sonic_commit.tar.gz::https://github.com/waywardgeek/sonic/archive/$_sonic_commit.tar.gz"
+        "nvda-cldr-$_cldr_commit.tar.gz::https://github.com/nvaccess/nvda-cldr/archive/$_cldr_commit.tar.gz"
+        "openevv-$_openevv_commit.tar.gz::https://github.com/Mudb0y/openevv/archive/$_openevv_commit.tar.gz"
+        "configobj-$_configobj_commit.tar.gz::https://github.com/DiffSK/configobj/archive/$_configobj_commit.tar.gz")
+sha256sums=('SKIP'
+            '2cf98f4c973f451aaacafc6e56f7c8f28f2f64804fb7dc31f060b48c724c25a2'
+            'b76d832649306b53e716c271014c0b8f89f6bcefc43e5068a2eca3cf1946324c'
+            '03aafa441d7044d8104d72f9018f782da676efe42fb6f1ee1d5f091a714909bf'
+            'df5c6ef06e7c6abd6740681ac343ed296d407a558f74c195641219d4afa9cfaf'
+            '7a5050e8da138342ed0933a189788fc160a7ae9e5484125883d530661027355f')
+
+# Everything bundled is first installed here, so Meson can check it at configure time.
+# package() moves it to /usr/lib/linda and removes this prefix from the paths Meson wrote.
+_stage() { echo "$srcdir/stage"; }
+_priv=/usr/lib/linda
+
+pkgver() {
+    cd linda
+    local y M m
+    y=$(sed -n 's/^version_year = \([0-9]*\).*/\1/p' source/buildVersion.py)
+    M=$(sed -n 's/^version_major = \([0-9]*\).*/\1/p' source/buildVersion.py)
+    m=$(sed -n 's/^version_minor = \([0-9]*\).*/\1/p' source/buildVersion.py)
+    printf '%s.%s.%s.r%s.g%s' "$y" "$M" "$m" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+_check_pins() {
+    local file commit bad=0
+    while read -r file commit; do
+        if ! grep -qF "$commit" "linda/$file"; then
+            printf '\n==> ERROR: Linda moved a pinned commit in %s.\n' "$file" >&2
+            printf '    This PKGBUILD has %s. Copy the new commit from %s\n' "$commit" "$file" >&2
+            printf '    into the matching _*_commit line, then run updpkgsums.\n\n' >&2
+            bad=1
+        fi
+    done <<EOF
+nix/espeak-ng.nix $_espeak_commit
+nix/espeak-ng.nix $_sonic_commit
+nix/nvda-cldr.nix $_cldr_commit
+flake.nix $_openevv_commit
+nix/configobj.nix $_configobj_commit
+EOF
+    return $bad
+}
+
+prepare() {
+    _check_pins
+
+    # eSpeak NG: Linda's patch; drop the emoji dictionaries, as NVDA does.
+    cd "$srcdir/espeak-ng-$_espeak_commit"
+    patch -Np1 -i "$srcdir/linda/nix/patches/espeak-keep-tags-after-full-stop.patch"
+    rm -v dictsource/*_emoji
+
+    # openevv: Linda's patch series, in file-name order.
+    cd "$srcdir/openevv-$_openevv_commit"
+    local p
+    for p in "$srcdir"/linda/nix/patches/openevv/*.patch; do
+        patch -Np1 -i "$p"
+    done
+
+    # The engine's crates, downloaded now so the build itself runs offline.
+    cd "$srcdir/linda/engine"
+    export CARGO_HOME="$srcdir/cargo-home"
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    local stage; stage=$(_stage)
+    rm -rf "$stage"
+
+    # sonic, static and position-independent, linked into eSpeak NG (as nix/espeak-ng.nix).
+    cd "$srcdir/sonic-$_sonic_commit"
+    ${CC:-cc} $CFLAGS -O2 -fPIC -c sonic.c -o sonic.o
+    ${AR:-ar} rcs libsonic.a sonic.o
+
+    # NVDA's eSpeak NG, with NVDA's options.
+    cmake -S "$srcdir/espeak-ng-$_espeak_commit" -B "$srcdir/espeak-build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX="$_priv/espeak-ng" -DCMAKE_INSTALL_LIBDIR=lib \
+        -DBUILD_SHARED_LIBS=ON -DUSE_ASYNC=OFF -DUSE_KLATT=ON -DUSE_LIBPCAUDIO=OFF \
+        -DUSE_LIBSONIC=ON -DUSE_MBROLA=OFF -DUSE_SPEECHPLAYER=ON -DENABLE_TESTS=OFF \
+        -DESPEAK_BUILD_MANPAGES=OFF -DESPEAK_COMPAT=OFF \
+        -DSONIC_LIB="$srcdir/sonic-$_sonic_commit/libsonic.a" -DSONIC_INC="$srcdir/sonic-$_sonic_commit"
+    cmake --build "$srcdir/espeak-build"
+    DESTDIR="$stage" cmake --install "$srcdir/espeak-build"
+    rm -rf "$stage$_priv/espeak-ng"/{bin,include,share/vim,lib/pkgconfig}
+
+    # openevv's ECI library (as OpenEVV's CI builds it) and its NVDA driver.
+    cd "$srcdir/openevv-$_openevv_commit"
+    local langs="" t
+    for t in $_openevv_langs; do langs+="lang/$t "; done
+    make so LANGS="${langs% }" RULES=c EVVPLAIN=1 CCACHE=
+    make install-lib LANGS="${langs% }" RULES=c EVVPLAIN=1 CCACHE= \
+        PREFIX=/oe DESTDIR="$srcdir/openevv-install"
+    install -Dm755 "$srcdir/openevv-install/oe/lib/libeci.so.1" \
+        "$stage$_priv/openevv/openevv_engine/libeci.so.1"
+    install -Dm644 nvda/addon/synthDrivers/{openevv,_openevv,_openevv_dictionaries}.py \
+        -t "$stage$_priv/openevv/"
+
+    # configobj at NVDA's commit, in Linda's private module directory.
+    install -d "$stage$_priv/python"
+    cp -r "$srcdir/configobj-$_configobj_commit"/src/{configobj,validate} "$stage$_priv/python/"
+
+    # Linda.
+    export CARGO_HOME="$srcdir/cargo-home"
+    arch-meson "$srcdir/linda" "$srcdir/build" \
+        -Dpython=/usr/bin/python3 \
+        -Dprivate_modules="$stage$_priv/python" \
+        -Dcldr_data="$srcdir/nvda-cldr-$_cldr_commit" \
+        -Despeak_library="$stage$_priv/espeak-ng/lib/libespeak-ng.so.1" \
+        -Despeak_data="$stage$_priv/espeak-ng/share/espeak-ng-data" \
+        -Dopenevv_driver="$stage$_priv/openevv" \
+        -Dkeyd_service=false
+    meson compile -C "$srcdir/build"
+}
+
+check() {
+    export CARGO_HOME="$srcdir/cargo-home"
+    # The suites openSUSE's package runs. The engine suite is left out: its key capture tests
+    # need Linux 6.5+, and proddeb's build containers run on Debian's 6.1.
+    meson test -C "$srcdir/build" --no-rebuild --print-errorlogs --suite portable --suite packaging
+}
+
+package() {
+    local stage; stage=$(_stage)
+    export CARGO_HOME="$srcdir/cargo-home"
+    meson install -C "$srcdir/build" --no-rebuild --destdir "$pkgdir"
+
+    # The bundled parts.
+    install -d "$pkgdir$_priv"
+    cp -a "$stage$_priv"/{espeak-ng,openevv,python} "$pkgdir$_priv/"
+    python -m compileall -q -s "$pkgdir" -p / "$pkgdir$_priv/python"
+
+    # The helper belongs to linda-keyd (same path); don't ship a second copy.
+    rm -f "$pkgdir/usr/lib/linda/linda-keyd"
+
+    # Meson wrote the staging paths into installPaths.py and the login screen's launcher:
+    # make them the installed ones, then fail if any build path is left in a text file.
+    local changed
+    changed=$(grep -rlIF "$stage" "$pkgdir" || true)
+    if [ -n "$changed" ]; then
+        printf '%s\n' "$changed" | xargs sed -i "s|$stage||g"
+        # Recompile any changed Python file, so no stale .pyc keeps the old path.
+        printf '%s\n' "$changed" | grep '\.py$' | xargs -r python -m compileall -q -f -s "$pkgdir" -p /
+    fi
+    if grep -rlIF "$srcdir" "$pkgdir"; then
+        echo "==> ERROR: the files above still name the build directory" >&2
+        return 1
+    fi
+
+    # Upstream's own install checks (packaging/obs/linda.spec.in).
+    local f
+    for f in usr/share/linda/mathcatAssets/Rules/Languages/en/SimpleSpeak_Rules.yaml \
+             usr/share/linda/cldr/en.dic usr/share/doc/linda/en/userGuide.html \
+             usr/lib/linda/espeak-ng/lib/libespeak-ng.so.1 \
+             usr/lib/linda/openevv/openevv.py usr/lib/linda/openevv/openevv_engine/libeci.so.1 \
+             usr/lib/linda/python/configobj/__init__.py; do
+        [ -s "$pkgdir/$f" ] || { echo "==> ERROR: $f is missing" >&2; return 1; }
+    done
+
+    install -Dm644 "$srcdir/linda/copying.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$srcdir/openevv-$_openevv_commit/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/openevv-LICENSE"
+    install -Dm644 "$srcdir/configobj-$_configobj_commit/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/configobj-LICENSE"
+    install -Dm644 "$srcdir/espeak-ng-$_espeak_commit/COPYING" "$pkgdir/usr/share/licenses/$pkgname/espeak-ng-COPYING"
+}

@@ -137,3 +137,10 @@ pypi = "markdown-link-attr-modifier"
 [python-l2m4m]
 source = "pypi"
 pypi = "l2m4m"
+
+# Linda has no releases: follow the newest commit on main. Trusted (auto-commits).
+[linda-git]
+source = "git"
+git = "https://github.com/getlinda/linda.git"
+branch = "main"
+use_commit = true

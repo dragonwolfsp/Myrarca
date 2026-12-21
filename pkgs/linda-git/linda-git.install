@@ -1,0 +1,9 @@
+post_install() {
+    echo ">>> Start Linda with: linda"
+    echo ">>> On Wayland, keyboard commands need linda-keyd:"
+    echo ">>>   sudo pacman -S linda-keyd && sudo systemctl enable --now linda-keyd"
+}
+
+post_upgrade() {
+    echo ">>> If you use linda-keyd, upgrade it too: Linda and the helper must speak the same protocol."
+}
