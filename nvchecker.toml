@@ -47,3 +47,24 @@ source = "git"
 git = "https://github.com/destructatron/AccessGram.git"
 branch = "main"
 use_commit = true
+
+# --- Accessibility libraries (all from PyPI) -------------------------------------------------
+[python-libloader]
+source = "pypi"
+pypi = "libloader"
+
+[python-platform-utils]
+source = "pypi"
+pypi = "platform_utils"
+
+[python-accessible-output3]
+source = "pypi"
+pypi = "accessible_output3"
+
+[python-cyal]
+source = "pypi"
+pypi = "cyal"
+
+[python-prismatoid]
+source = "pypi"
+pypi = "prismatoid"
