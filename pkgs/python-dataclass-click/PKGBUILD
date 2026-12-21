@@ -6,15 +6,26 @@
 pkgname=python-dataclass-click
 _name=dataclass_click
 pkgver=1.0.4
-pkgrel=1
+pkgrel=2
 pkgdesc='Define click command-line options with dataclasses'
 arch=('any')
 url='https://pypi.org/project/dataclass-click/'
 license=('BSD-3-Clause')
 depends=('python' 'python-click')
-makedepends=('python-build' 'python-installer' 'python-poetry-core')
+makedepends=('python-build' 'python-installer' 'python-setuptools')
 source=("https://files.pythonhosted.org/packages/source/d/dataclass-click/$_name-$pkgver.tar.gz")
 sha256sums=('10e7de638dd9e68ae9abd5086f61d8ddee42b1873a70f5fd9fd2167856afac11')
+
+prepare() {
+    cd "$_name-$pkgver"
+    # Upstream's pyproject.toml uses the standard [project] table with poetry-core as the
+    # builder. poetry-core only reads [project] from 2.0 on; archlinux32 has 1.9, which
+    # fails with "The Poetry configuration is invalid". Build with setuptools instead
+    # (works on every arch), and drop the non-standard "repository" key it rejects.
+    sed -i -e 's/^requires = \["poetry-core"\]/requires = ["setuptools>=61"]/' \
+           -e 's/^build-backend = "poetry.core.masonry.api"/build-backend = "setuptools.build_meta"/' \
+           -e '/^repository = /d' pyproject.toml
+}
 
 build() {
     cd "$_name-$pkgver"
