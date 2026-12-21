@@ -28,7 +28,7 @@ jobs:
     container: docker.io/library/archlinux:base-devel   # makepkg needs Arch
     steps:
       - name: Install tools
-        run: pacman -Syu --noconfirm --needed git github-cli jq nvchecker python-h2 pacman-contrib
+        run: pacman -Syu --noconfirm --needed git github-cli jq nvchecker python-h2 python-packaging pacman-contrib
 
       - uses: actions/checkout@v7
         with:
