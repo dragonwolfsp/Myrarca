@@ -108,10 +108,12 @@ prepare() {
         patch -Np1 -i "$p"
     done
 
-    # The engine's crates, downloaded now so the build itself runs offline.
+    # The engine's crates, downloaded now so the build itself runs offline. All platforms, not
+    # just this one: Linda's tools/cargo-libraries runs `cargo metadata --offline` to find MathCAT's
+    # rules, and that needs every crate in Cargo.lock, Windows ones included.
     cd "$srcdir/linda/engine"
     export CARGO_HOME="$srcdir/cargo-home"
-    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+    cargo fetch --locked
 }
 
 build() {
