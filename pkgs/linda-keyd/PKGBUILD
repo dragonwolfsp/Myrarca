@@ -1,0 +1,59 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# linda-keyd: the key capture helper Linda needs on Wayland (a small Rust system service).
+# Built from Linda's engine/ with Arch's Rust, without Nix. Follows upstream's "linda-keyd"
+# release tag, which they move to a new commit for each helper release. The version is the
+# commit's date plus its short hash, the same scheme upstream uses for their own packages:
+#   20261128.gd599448 = commit d599448 from 2026-11-28
+# The source is that exact commit's tarball, with its checksum pinned.
+# Service, sysusers, modules-load and polkit files and the install scripts are upstream's
+# (linux/keyd, packaging/arch). The SELinux file is left out: Arch doesn't use SELinux.
+# No i686: archlinux32's Rust (1.81) is too old for this edition-2024 code.
+
+pkgname=linda-keyd
+pkgver=20261128.gd599448
+_commit=${pkgver##*.g}
+pkgrel=1
+pkgdesc="Linda's key capture helper, which the screen reader needs to take keys on Wayland"
+arch=('x86_64' 'aarch64')
+url='https://github.com/getlinda/linda'
+license=('GPL-2.0-or-later')
+depends=('gcc-libs' 'glibc' 'systemd' 'polkit' 'dbus')
+makedepends=('cargo')
+install=linda-keyd.install
+options=('!lto')
+source=("linda-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
+sha256sums=('d1b51769d9831cdc1b10e09cbc073d5f856b0de4aaa4d9c9e86db7aa47757b1e')
+
+prepare() {
+    cd linda-$_commit*/engine
+    # This config only makes cargo run/test start inside upstream's test rig.
+    rm -rf .cargo
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd linda-$_commit*/engine
+    export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+    cargo build --frozen --release --package linda-keyd
+}
+
+check() {
+    cd linda-$_commit*/engine
+    export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+    # Upstream's own check: the logic against a mocked device layer, no real keyboards touched.
+    cargo test --frozen --release --package linda-keyd
+}
+
+package() {
+    cd linda-$_commit*
+    install -Dm755 engine/target/release/linda-keyd "$pkgdir/usr/lib/linda/linda-keyd"
+    sed 's|@KEYD@|/usr/lib/linda/linda-keyd|' linux/keyd/linda-keyd.service.in |
+        install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/system/linda-keyd.service"
+    install -Dm644 linux/keyd/linda-keyd.sysusers "$pkgdir/usr/lib/sysusers.d/linda-keyd.conf"
+    install -Dm644 linux/keyd/linda-keyd.modules-load "$pkgdir/usr/lib/modules-load.d/linda-keyd.conf"
+    install -Dm644 linux/keyd/io.github.mudb0y.linda.keyd.policy \
+        -t "$pkgdir/usr/share/polkit-1/actions/"
+    install -Dm644 copying.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

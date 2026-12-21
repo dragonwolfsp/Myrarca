@@ -1,0 +1,22 @@
+# Upstream's packaging/arch scripts. systemd's pacman hooks create the linda-keyd user from
+# sysusers.d and reload systemd; as usual on Arch the service is not enabled for you.
+post_install() {
+    if [ -d /run/systemd/system ]; then
+        # modules-load.d is read at boot; the service needs /dev/uinput when it starts.
+        modprobe uinput >/dev/null 2>&1 || true
+    fi
+    echo "linda-keyd is installed; start it now and at every boot with: systemctl enable --now linda-keyd"
+}
+
+post_upgrade() {
+    echo "linda-keyd: restart to use the new version: systemctl try-restart linda-keyd"
+    echo "linda-keyd: update Linda at the same time; they must speak the same protocol version."
+}
+
+pre_remove() {
+    if [ -d /run/systemd/system ]; then
+        systemctl --no-reload disable --now linda-keyd.service >/dev/null 2>&1 || true
+    else
+        systemctl --no-reload disable linda-keyd.service >/dev/null 2>&1 || true
+    fi
+}

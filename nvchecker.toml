@@ -99,3 +99,11 @@ pypi = "dataclass-click"
 [python-espeak-ng]
 source = "pypi"
 pypi = "py-espeak-ng"
+
+# --- Batch 6 ---------------------------------------------------------------------------------
+
+# Upstream moves the "linda-keyd" tag for each helper release (the tag name never changes).
+# Ask GitHub which commit it points at now, and print it as our version: date.g<short hash>.
+[linda-keyd]
+source = "cmd"
+cmd = "curl -fsS https://api.github.com/repos/getlinda/linda/commits/linda-keyd | jq -r '(.commit.committer.date[:10] | gsub(\"-\"; \"\")) + \".g\" + .sha[:7]'"
