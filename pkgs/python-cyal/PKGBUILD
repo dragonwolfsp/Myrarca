@@ -1,0 +1,33 @@
+# Maintainer: Animmyrath (contact@dragonwolfsp.com>
+#
+# cyal: Python bindings for OpenAL (3D audio), written in Cython. Compiled per arch.
+# Michael's prebuilt wheels on PyPI stop at Python 3.12 and Arch has 3.14, so this builds from
+# source, against Arch's own openal (upstream would otherwise download and bundle OpenAL Soft;
+# FETCHCONTENT_FULLY_DISCONNECTED makes sure it never does).
+# i686 is attempted: archlinux32's cmake, cython and scikit-build-core are new enough on paper.
+
+pkgname=python-cyal
+_name=cyal
+pkgver=0.4.5
+pkgrel=1
+pkgdesc='Pythonic Cython bindings for OpenAL'
+arch=('x86_64' 'i686' 'aarch64')
+url='https://github.com/lower-elements/cyal'
+license=('MIT')
+depends=('python' 'openal' 'glibc')
+makedepends=('python-build' 'python-installer' 'python-scikit-build-core' 'cython' 'cmake'
+             'ninja')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('9a572a37b1fadc2bc413c2bc6c1934da426bc2d393da0dd9668155e9b44ad3f6')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation \
+        -C cmake.define.FETCHCONTENT_FULLY_DISCONNECTED=ON
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

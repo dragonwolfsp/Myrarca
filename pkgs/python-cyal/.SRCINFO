@@ -1,0 +1,22 @@
+pkgbase = python-cyal
+	pkgdesc = Pythonic Cython bindings for OpenAL
+	pkgver = 0.4.5
+	pkgrel = 1
+	url = https://github.com/lower-elements/cyal
+	arch = x86_64
+	arch = i686
+	arch = aarch64
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-scikit-build-core
+	makedepends = cython
+	makedepends = cmake
+	makedepends = ninja
+	depends = python
+	depends = openal
+	depends = glibc
+	source = https://files.pythonhosted.org/packages/source/c/cyal/cyal-0.4.5.tar.gz
+	sha256sums = 9a572a37b1fadc2bc413c2bc6c1934da426bc2d393da0dd9668155e9b44ad3f6
+
+pkgname = python-cyal

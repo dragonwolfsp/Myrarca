@@ -1,0 +1,19 @@
+pkgbase = python-accessible-output3
+	pkgdesc = Speak and braille through the screen reader or speech engine that is available
+	pkgver = 0.1.2
+	pkgrel = 1
+	url = https://pypi.org/project/accessible-output3/
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-libloader
+	depends = python-platform-utils
+	optdepends = speech-dispatcher: speech output on Linux (includes the Python bindings)
+	source = https://files.pythonhosted.org/packages/source/a/accessible_output3/accessible_output3-0.1.2.tar.gz
+	sha256sums = 938d31da990b0f82fc75bccd8b00f97b310c38467bf2dca18a4873a1d131f547
+
+pkgname = python-accessible-output3

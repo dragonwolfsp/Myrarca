@@ -1,0 +1,28 @@
+# Maintainer: Animmyrath (contact@dragonwolfsp.com>
+#
+# platform_utils: cross-platform helpers (paths, clipboard, process info); accessible-output3
+# needs it. Pure Python (arch=any). Stormux also ships this name (older version).
+
+pkgname=python-platform-utils
+_name=platform_utils
+pkgver=1.6.3
+pkgrel=1
+pkgdesc='Cross-platform utilities for paths, processes and the clipboard'
+arch=('any')
+url='https://github.com/q-continuum/platform_utils'
+license=('MIT')
+depends=('python' 'python-platformdirs')
+makedepends=('python-build' 'python-installer' 'python-hatchling')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('3782597b34642af86641af4576ee24b29db7da4a81365b108766501d58c83bf3')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

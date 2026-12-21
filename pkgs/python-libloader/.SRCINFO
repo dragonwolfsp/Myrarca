@@ -1,0 +1,15 @@
+pkgbase = python-libloader
+	pkgdesc = Cross-platform library for loading native libraries
+	pkgver = 1.4.3
+	pkgrel = 1
+	url = https://pypi.org/project/libloader/
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-hatchling
+	depends = python
+	source = https://files.pythonhosted.org/packages/source/l/libloader/libloader-1.4.3.tar.gz
+	sha256sums = 9c56b1ee2e866e314c35d1095d1e3b99c1c762e89a27bf26c98bd65d58f4e182
+
+pkgname = python-libloader

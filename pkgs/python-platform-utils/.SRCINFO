@@ -1,0 +1,16 @@
+pkgbase = python-platform-utils
+	pkgdesc = Cross-platform utilities for paths, processes and the clipboard
+	pkgver = 1.6.3
+	pkgrel = 1
+	url = https://github.com/q-continuum/platform_utils
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-hatchling
+	depends = python
+	depends = python-platformdirs
+	source = https://files.pythonhosted.org/packages/source/p/platform_utils/platform_utils-1.6.3.tar.gz
+	sha256sums = 3782597b34642af86641af4576ee24b29db7da4a81365b108766501d58c83bf3
+
+pkgname = python-platform-utils

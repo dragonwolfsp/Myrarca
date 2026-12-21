@@ -1,0 +1,42 @@
+# Maintainer: Animmyrath (contact@dragonwolfsp.com>
+#
+# prismatoid ("prism"): Ethin's screen reader / speech abstraction library, Python bindings.
+# Repackages Ethin's prebuilt Linux wheels from PyPI instead of compiling (a big C++ build).
+# They're published by his GitHub Actions workflow (ethindp/prism, publish_to_pypi.yml) with
+# PyPI attestations; the checksums below pin the exact files.
+# The wheel is "abi3", so one build works on every Python from 3.10 up, including Arch's 3.14.
+# It bundles its own libdbus/libsystemd copies (prismatoid.libs/), as manylinux wheels do.
+# x86_64 and aarch64 only: there's no 32-bit Linux wheel, and archlinux32's cffi is too old to
+# build it from source.
+#
+# If an update fails at the download, Ethin has probably moved to a newer manylinux tag; check
+# the file names on https://pypi.org/project/prismatoid/#files and change _ml below.
+
+pkgname=python-prismatoid
+_name=prismatoid
+pkgver=0.18.4
+pkgrel=1
+_ml=manylinux_2_34
+pkgdesc='Prism: unified screen reader and speech output library (Python bindings)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/ethindp/prism'
+license=('MPL-2.0')
+depends=('python' 'python-cffi' 'gcc-libs' 'glibc')
+makedepends=('python-installer')
+optdepends=('speech-dispatcher: speech output'
+            'orca: speak through the Orca screen reader')
+options=('!strip')
+_whl="$_name-$pkgver-cp310-abi3-${_ml}"
+source_x86_64=("https://files.pythonhosted.org/packages/cp310/${_name::1}/$_name/${_whl}_x86_64.whl")
+source_aarch64=("https://files.pythonhosted.org/packages/cp310/${_name::1}/$_name/${_whl}_aarch64.whl")
+noextract=("${_whl}_x86_64.whl" "${_whl}_aarch64.whl")
+sha256sums_x86_64=('a7b0e5ec9637a3cd6d79bb1ceb69061fec8b7331db4ecee2eaeefdcd3e8344e5')
+sha256sums_aarch64=('7be7d33353082de7800c35e9be8808c857d20057e6568582df759a64ec6b70b1')
+
+package() {
+    python -m installer --destdir="$pkgdir" "${_whl}_$CARCH.whl"
+    local lic; lic=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    lic="$pkgdir$lic/$_name-$pkgver.dist-info/licenses"
+    install -d "$pkgdir/usr/share/licenses/$pkgname"
+    cp -r "$lic"/. "$pkgdir/usr/share/licenses/$pkgname/"
+}

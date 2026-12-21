@@ -1,0 +1,29 @@
+# Maintainer: Animmyrath (contact@dragonwolfsp.com>
+#
+# libloader: loads native libraries in a cross-platform way; accessible-output3 needs it.
+# Pure Python (arch=any). Stormux also ships this name; this copy is for Jenux systems that
+# list [myrarca] first, and is the newer version.
+
+pkgname=python-libloader
+_name=libloader
+pkgver=1.4.3
+pkgrel=1
+pkgdesc='Cross-platform library for loading native libraries'
+arch=('any')
+url='https://pypi.org/project/libloader/'
+license=('MIT')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-hatchling')
+source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
+sha256sums=('9c56b1ee2e866e314c35d1095d1e3b99c1c762e89a27bf26c98bd65d58f4e182')
+
+build() {
+    cd "$_name-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$_name-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
