@@ -1,7 +1,7 @@
 pkgbase = python-fast-diff-match-patch
 	pkgdesc = Fast diff/match/patch library (C++ implementation of Google's diff-match-patch)
 	pkgver = 2.1.0
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/JoshData/fast_diff_match_patch
 	arch = x86_64
 	arch = i686
