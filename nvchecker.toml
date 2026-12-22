@@ -144,3 +144,17 @@ source = "git"
 git = "https://github.com/getlinda/linda.git"
 branch = "main"
 use_commit = true
+
+[python-frontmatter]
+source = "pypi"
+pypi = "python-frontmatter"
+
+[clempa-boilerplates]
+source = "github"
+github = "ChristianLempa/boilerplates"
+use_latest_release = true
+prefix = "v"
+
+[repassh]
+source = "pypi"
+pypi = "repassh"

@@ -1,0 +1,24 @@
+pkgbase = clempa-boilerplates
+	pkgdesc = CLI for turning reusable templates into configurable homelab workloads
+	pkgver = 0.2.1
+	pkgrel = 1
+	url = https://github.com/ChristianLempa/boilerplates
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-typer
+	depends = python-rich
+	depends = python-yaml
+	depends = python-frontmatter
+	depends = python-jinja
+	depends = python-email-validator
+	depends = python-click
+	depends = git
+	source = boilerplates-0.2.1.tar.gz::https://github.com/ChristianLempa/boilerplates/releases/download/v0.2.1/boilerplates-0.2.1.tar.gz
+	sha256sums = 68096accc658b5225094ea37384ca768553f4d5722c1cd7477dca6f9f21bf217
+
+pkgname = clempa-boilerplates

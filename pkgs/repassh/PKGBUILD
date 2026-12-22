@@ -1,0 +1,36 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# SSH wrapper that loads keys with ssh-add the first time they're needed (based on ssh-ident).
+# Upstream's pyproject asks for an old Poetry backend; the sdist's setup.py builds it with
+# setuptools instead, so prepare() points the build at setuptools.
+pkgname=repassh
+pkgver=1.2.0
+pkgrel=1
+pkgdesc='SSH wrapper to load private keys via ssh-add when first needed, with port knocking'
+arch=('any')
+url='https://github.com/dyuri/repassh'
+license=('MIT')
+depends=('python' 'openssh')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/source/${pkgname::1}/$pkgname/$pkgname-$pkgver.tar.gz")
+sha256sums=('b9eac6420fdcfbb2e40f27a749e2e33da30c542359c8c3f0d5ab7186242b2182')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    sed -i -e 's/^requires = \["poetry>=0.12"\]/requires = ["setuptools", "wheel"]/' \
+           -e 's/^build-backend = "poetry.masonry.api"/build-backend = "setuptools.build_meta"/' pyproject.toml
+    grep -q setuptools.build_meta pyproject.toml || { echo "==> ERROR: build-system not switched" >&2; return 1; }
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 LICENSE.ssh-ident "$pkgdir/usr/share/licenses/$pkgname/LICENSE.ssh-ident"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

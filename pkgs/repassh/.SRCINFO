@@ -1,0 +1,17 @@
+pkgbase = repassh
+	pkgdesc = SSH wrapper to load private keys via ssh-add when first needed, with port knocking
+	pkgver = 1.2.0
+	pkgrel = 1
+	url = https://github.com/dyuri/repassh
+	arch = any
+	license = MIT
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = openssh
+	source = https://files.pythonhosted.org/packages/source/r/repassh/repassh-1.2.0.tar.gz
+	sha256sums = b9eac6420fdcfbb2e40f27a749e2e33da30c542359c8c3f0d5ab7186242b2182
+
+pkgname = repassh
