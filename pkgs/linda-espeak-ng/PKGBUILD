@@ -1,0 +1,59 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# NVDA's eSpeak NG fork, built as NVDA builds it (no audio output of its own), with Linda's say-all
+# patch. Only for Linda: installed in /usr/lib/linda/espeak-ng, so the system espeak-ng is untouched.
+#
+# Follows Linda's pin, not upstream: nvchecker doesn't watch it. When Linda moves the pin, linda-git's
+# build stops and says so. Then: _commit and _date from nix/espeak-ng.nix (the commit's date is on
+# GitHub), the patch from nix/patches/espeak-keep-tags-after-full-stop.patch, then updpkgsums.
+
+pkgname=linda-espeak-ng
+_commit=b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc        # nix/espeak-ng.nix
+_date=20261028
+_sonic_commit=b93885dcb70aae50c6f76b0fe4e0868f029a077e  # nix/espeak-ng.nix
+pkgver=1.53.0.r${_date}.g${_commit::7}
+pkgrel=1
+pkgdesc="NVDA's eSpeak NG fork, for Linda"
+arch=('x86_64' 'aarch64')
+url='https://github.com/nvaccess/espeak-ng'
+license=('GPL-3.0-or-later' 'Apache-2.0')
+depends=('glibc')
+makedepends=('cmake' 'ninja')
+source=("espeak-ng-$_commit.tar.gz::https://github.com/nvaccess/espeak-ng/archive/$_commit.tar.gz"
+        "sonic-$_sonic_commit.tar.gz::https://github.com/waywardgeek/sonic/archive/$_sonic_commit.tar.gz"
+        'espeak-keep-tags-after-full-stop.patch')
+sha256sums=('2cf98f4c973f451aaacafc6e56f7c8f28f2f64804fb7dc31f060b48c724c25a2'
+            'b76d832649306b53e716c271014c0b8f89f6bcefc43e5068a2eca3cf1946324c'
+            '64cd67bc47aa2d018741894da7378cc50e383ab47a590881bca5b7393f9f590e')
+
+_prefix=/usr/lib/linda/espeak-ng
+
+prepare() {
+    cd "espeak-ng-$_commit"
+    patch -Np1 -i "$srcdir/espeak-keep-tags-after-full-stop.patch"
+    rm -v dictsource/*_emoji   # as NVDA does
+}
+
+build() {
+    # sonic, static and position-independent, linked into eSpeak NG (as nix/espeak-ng.nix).
+    cd "$srcdir/sonic-$_sonic_commit"
+    ${CC:-cc} $CFLAGS -fPIC -c sonic.c -o sonic.o
+    ${AR:-ar} rcs libsonic.a sonic.o
+
+    cmake -S "$srcdir/espeak-ng-$_commit" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX="$_prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+        -DBUILD_SHARED_LIBS=ON -DUSE_ASYNC=OFF -DUSE_KLATT=ON -DUSE_LIBPCAUDIO=OFF \
+        -DUSE_LIBSONIC=ON -DUSE_MBROLA=OFF -DUSE_SPEECHPLAYER=ON -DENABLE_TESTS=OFF \
+        -DESPEAK_BUILD_MANPAGES=OFF -DESPEAK_COMPAT=OFF \
+        -DSONIC_LIB="$srcdir/sonic-$_sonic_commit/libsonic.a" -DSONIC_INC="$srcdir/sonic-$_sonic_commit"
+    cmake --build "$srcdir/build"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+    rm -rf "$pkgdir$_prefix"/{bin,include,share/vim,lib/pkgconfig}
+    [ -s "$pkgdir$_prefix/lib/libespeak-ng.so.1" ] && [ -s "$pkgdir$_prefix/share/espeak-ng-data/en_dict" ] ||
+        { echo "==> ERROR: the library or the English dictionary is missing" >&2; return 1; }
+    install -Dm644 "$srcdir/espeak-ng-$_commit/COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -Dm644 "$srcdir/sonic-$_sonic_commit/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/sonic-LICENSE"
+}

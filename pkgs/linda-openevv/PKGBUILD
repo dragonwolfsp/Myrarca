@@ -1,0 +1,70 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# OpenEVV (Mudb0y's Eloquence reimplementation): its ECI library with 12 languages and its NVDA
+# driver, with Linda's patches. Only for Linda: installed in /usr/lib/linda/openevv.
+#
+# Follows Linda's pin, not upstream: nvchecker doesn't watch it. When Linda moves the pin or changes
+# a patch, linda-git's build stops and says so. Then: _commit and _ver from flake.nix (openevv input,
+# openevvVersion), the patches from nix/patches/openevv/ (all of them, add or remove names in
+# source=), the language list from nix/openevv-libeci.nix, then updpkgsums.
+
+pkgname=linda-openevv
+_commit=7ffd7549e985a46ac1dcb0264c95b9111cbde304   # flake.nix
+_ver=0.7.r0                                        # flake.nix openevvVersion 0.7-0-g7ffd754
+_langs='enus engb dede eses esus frfr frca itit plpl jajp fifi ptbr'  # nix/openevv-libeci.nix
+pkgver=${_ver}.g${_commit::7}
+pkgrel=1
+pkgdesc='OpenEVV speech engine and NVDA driver, for Linda'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Mudb0y/openevv'
+license=('MIT')
+depends=('glibc')
+makedepends=('python')
+source=("openevv-$_commit.tar.gz::https://github.com/Mudb0y/openevv/archive/$_commit.tar.gz"
+        0001-Load-the-NVDA-driver-s-engine-on-Linux-as-well.patch
+        0002-Answer-eciDataAbort-once-a-cancel-has-asked-for-sile.patch
+        0003-Report-no-done-for-an-utterance-cancelled-in-its-las.patch
+        0004-Silence-what-a-cancel-overtook-in-the-engine-s-callb.patch
+        0005-Report-a-mark-with-no-audio-before-it-after-the-audi.patch
+        0006-Let-NVDA-save-the-driver-s-settings-and-save-what-wa.patch
+        0007-Note-a-speech-command-the-driver-does-not-know-at-de.patch
+        0008-Say-in-eci.h-which-thread-runs-the-callback.patch)
+sha256sums=('df5c6ef06e7c6abd6740681ac343ed296d407a558f74c195641219d4afa9cfaf'
+            '788e820ad67a7512f1ae7654070f31c8d7dd1d4548b9b725c2a5ca1873ce4778'
+            'dfd0d509fc395348c8acba673f6e1d6fc8d01874f251e98fadfcd53fa579bacf'
+            'cf4e5f8a35123a7e27969b06a995532d95a3d989c7a28b495493a2a362cecb2a'
+            '684d9da031919055b7a9134fd8452e1ac5226e660ae89b3a1becc1e3c7265d5c'
+            'd2a88fe6c45f52d39c5e0c457506fd68765aad03b0609feac511ecedac4d88c9'
+            'ce559c3867672303deadaebc271fe17e50a28ff1a1ffc36e4499124269e06cad'
+            'df062997f3bc671323d62377200ec5bb92b7b7198c7055828f6327e16086c5b1'
+            '9dae3bf24e654dc30a09a6a155a51350f650025bb4c33e0c8d0f69c3dcec3220')
+
+_prefix=/usr/lib/linda/openevv
+
+prepare() {
+    cd "openevv-$_commit"
+    local p
+    for p in "$srcdir"/[0-9][0-9][0-9][0-9]-*.patch; do
+        patch -Np1 -i "$p"
+    done
+}
+
+_make() {
+    local langs="" t
+    for t in $_langs; do langs+="lang/$t "; done
+    make "$@" LANGS="${langs% }" RULES=c EVVPLAIN=1 CCACHE=
+}
+
+build() {
+    cd "openevv-$_commit"
+    _make so
+}
+
+package() {
+    cd "openevv-$_commit"
+    _make install-lib PREFIX=/oe DESTDIR="$srcdir/staged"
+    install -Dm755 "$srcdir/staged/oe/lib/libeci.so.1" "$pkgdir$_prefix/openevv_engine/libeci.so.1"
+    install -Dm644 nvda/addon/synthDrivers/{openevv,_openevv,_openevv_dictionaries}.py -t "$pkgdir$_prefix/"
+    python -m compileall -q -s "$pkgdir" -p / "$pkgdir$_prefix"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

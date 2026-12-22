@@ -1,0 +1,29 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# configobj at the unreleased commit NVDA pins (Arch's 5.0.9 lacks what NVDA's config.featureFlag
+# uses). Only for Linda: installed in /usr/lib/linda/python, Linda's private module directory.
+#
+# Follows Linda's pin, not upstream: nvchecker doesn't watch it. When Linda moves the pin,
+# linda-git's build stops and says so. Then: _commit, _date and the version from nix/configobj.nix,
+# then updpkgsums.
+
+pkgname=linda-configobj
+_commit=9c8a0a80c767bf8a3d6493ed01df6c351bddca42   # nix/configobj.nix
+_date=20241128
+pkgver=5.1.0.r${_date}.g${_commit::7}
+pkgrel=1
+pkgdesc="configobj at NVDA's pinned commit, for Linda"
+arch=('any')
+url='https://github.com/DiffSK/configobj'
+license=('BSD-3-Clause')
+depends=('python')
+source=("configobj-$_commit.tar.gz::https://github.com/DiffSK/configobj/archive/$_commit.tar.gz")
+sha256sums=('7a5050e8da138342ed0933a189788fc160a7ae9e5484125883d530661027355f')
+
+package() {
+    cd "configobj-$_commit"
+    install -d "$pkgdir/usr/lib/linda/python"
+    cp -r src/configobj src/validate "$pkgdir/usr/lib/linda/python/"
+    python -m compileall -q -s "$pkgdir" -p / "$pkgdir/usr/lib/linda/python"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

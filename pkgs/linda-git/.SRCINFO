@@ -1,21 +1,17 @@
 pkgbase = linda-git
 	pkgdesc = NVDA screen reader on Linux (Linda)
 	pkgver = 2026.3.1.r1867.g07dd399
-	pkgrel = 1
+	pkgrel = 3
 	url = https://github.com/getlinda/linda
 	install = linda-git.install
 	arch = x86_64
 	arch = aarch64
 	license = GPL-2.0-or-later
-	license = GPL-3.0-or-later
-	license = MIT
-	license = BSD-3-Clause
 	makedepends = git
 	makedepends = meson
 	makedepends = ninja
 	makedepends = cargo
 	makedepends = clang
-	makedepends = cmake
 	makedepends = gettext
 	makedepends = python-lxml
 	makedepends = python-l2m4m
@@ -35,6 +31,9 @@ pkgbase = linda-git
 	depends = liblouis
 	depends = gcc-libs
 	depends = glibc
+	depends = linda-espeak-ng=1.53.0.r20261028.gb97de3c
+	depends = linda-openevv=0.7.r0.g7ffd754
+	depends = linda-configobj=5.1.0.r20241128.g9c8a0a8
 	depends = python-cryptography
 	depends = python-detect-secrets
 	depends = python-markdown
@@ -56,16 +55,8 @@ pkgbase = linda-git
 	conflicts = linda
 	options = !lto
 	source = linda::git+https://github.com/getlinda/linda.git#branch=main
-	source = espeak-ng-b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc.tar.gz::https://github.com/nvaccess/espeak-ng/archive/b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc.tar.gz
-	source = sonic-b93885dcb70aae50c6f76b0fe4e0868f029a077e.tar.gz::https://github.com/waywardgeek/sonic/archive/b93885dcb70aae50c6f76b0fe4e0868f029a077e.tar.gz
 	source = nvda-cldr-98f615984e19cfe94909ee414986e146982c2a79.tar.gz::https://github.com/nvaccess/nvda-cldr/archive/98f615984e19cfe94909ee414986e146982c2a79.tar.gz
-	source = openevv-7ffd7549e985a46ac1dcb0264c95b9111cbde304.tar.gz::https://github.com/Mudb0y/openevv/archive/7ffd7549e985a46ac1dcb0264c95b9111cbde304.tar.gz
-	source = configobj-9c8a0a80c767bf8a3d6493ed01df6c351bddca42.tar.gz::https://github.com/DiffSK/configobj/archive/9c8a0a80c767bf8a3d6493ed01df6c351bddca42.tar.gz
 	sha256sums = SKIP
-	sha256sums = 2cf98f4c973f451aaacafc6e56f7c8f28f2f64804fb7dc31f060b48c724c25a2
-	sha256sums = b76d832649306b53e716c271014c0b8f89f6bcefc43e5068a2eca3cf1946324c
 	sha256sums = 03aafa441d7044d8104d72f9018f782da676efe42fb6f1ee1d5f091a714909bf
-	sha256sums = df5c6ef06e7c6abd6740681ac343ed296d407a558f74c195641219d4afa9cfaf
-	sha256sums = 7a5050e8da138342ed0933a189788fc160a7ae9e5484125883d530661027355f
 
 pkgname = linda-git

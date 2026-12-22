@@ -1,0 +1,20 @@
+pkgbase = linda-espeak-ng
+	pkgdesc = NVDA's eSpeak NG fork, for Linda
+	pkgver = 1.53.0.r20261028.gb97de3c
+	pkgrel = 1
+	url = https://github.com/nvaccess/espeak-ng
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	license = Apache-2.0
+	makedepends = cmake
+	makedepends = ninja
+	depends = glibc
+	source = espeak-ng-b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc.tar.gz::https://github.com/nvaccess/espeak-ng/archive/b97de3cf2ad32c1d48c6bd36dfbf57a9c587fedc.tar.gz
+	source = sonic-b93885dcb70aae50c6f76b0fe4e0868f029a077e.tar.gz::https://github.com/waywardgeek/sonic/archive/b93885dcb70aae50c6f76b0fe4e0868f029a077e.tar.gz
+	source = espeak-keep-tags-after-full-stop.patch
+	sha256sums = 2cf98f4c973f451aaacafc6e56f7c8f28f2f64804fb7dc31f060b48c724c25a2
+	sha256sums = b76d832649306b53e716c271014c0b8f89f6bcefc43e5068a2eca3cf1946324c
+	sha256sums = 64cd67bc47aa2d018741894da7378cc50e383ab47a590881bca5b7393f9f590e
+
+pkgname = linda-espeak-ng
