@@ -1,6 +1,6 @@
 pkgbase = paperback-git
 	pkgdesc = Accessible, light-weight, cross-platform ebook and document reader (development build from master)
-	pkgver = 1.3.0.r202612251615.g72e43ef
+	pkgver = 1.3.0.r202612252033.g5382e9c
 	pkgrel = 1
 	url = https://github.com/trypsynth/paperback
 	install = paperback.install

@@ -14,7 +14,7 @@
 # `makepkg --printsrcinfo > .SRCINFO`, commit and push.
 
 pkgname=paperback-git
-pkgver=1.3.0.r202612251615.g72e43ef
+pkgver=1.3.0.r202612252033.g5382e9c
 pkgrel=1
 pkgdesc='Accessible, light-weight, cross-platform ebook and document reader (development build from master)'
 arch=('x86_64' 'aarch64')     # Quin publishes Linux builds for these two only
