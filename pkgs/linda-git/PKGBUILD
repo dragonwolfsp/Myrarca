@@ -8,6 +8,7 @@
 #   linda-espeak-ng  NVDA's eSpeak NG fork with Linda's say-all patch
 #   linda-openevv    OpenEVV and its NVDA driver, with Linda's patches
 #   linda-configobj  configobj at NVDA's commit
+#   linda-mathcat-4c MathCAT's C interface and rules (Linda's packaging/mathcat)
 # NVDA's CLDR dictionaries come prebuilt and only take seconds, so they stay here.
 #
 # PINS: prepare() checks the commits and patch checksums below against Linda's Nix files, and stops
@@ -15,10 +16,11 @@
 # the matching lines here. For the CLDR, change _cldr_commit and run updpkgsums.
 #
 # The key capture helper (Wayland) is its own package, linda-keyd; this one doesn't ship it.
+# Since December 2026 Linda's engine is C++20 (no more Rust/Cargo here).
 
 pkgname=linda-git
-pkgver=2026.3.1.r1867.g07dd399
-pkgrel=3
+pkgver=2026.3.1.r1976.gfa442a1
+pkgrel=1
 pkgdesc='NVDA screen reader on Linux (Linda)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/getlinda/linda'
@@ -33,17 +35,22 @@ _cldr_commit=98f615984e19cfe94909ee414986e146982c2a79       # nix/nvda-cldr.nix
 # joined in name order (cat nix/patches/openevv/*.patch | sha256sum).
 _espeak_patch_sum=64cd67bc47aa2d018741894da7378cc50e383ab47a590881bca5b7393f9f590e
 _openevv_patches_sum=0c14807543cd3f237e32c01912e561ea4eac17dce65d5fed7a0bda325c3df94e
+# sha256 of Linda's packaging/mathcat/{source.json,Cargo.lock,catch-panics.patch,install.sh} joined
+# in that order, and the MathCAT version they're for.
+_mathcat_sum=e0541121a8f70d2c46aea9fb4663b71da68329ccbb39a19b33a89c340c596dc9
+_mathcat_ver=0.7.2
 
 depends=('python' 'python-wxpython>=1:4.3.2' 'python-gobject' 'gtk3' 'at-spi2-core' 'librsvg'
          'dconf' 'pipewire' 'icu' 'liblouis' 'gcc-libs' 'glibc'
          "linda-espeak-ng=1.53.0.r20261028.g${_espeak_commit::7}"
          "linda-openevv=0.7.r0.g${_openevv_commit::7}"
          "linda-configobj=5.1.0.r20241128.g${_configobj_commit::7}"
+         "linda-mathcat-4c=$_mathcat_ver"
          'python-cryptography' 'python-detect-secrets' 'python-markdown' 'python-nh3'
          'python-pyphen' 'python-regex' 'python-requests' 'python-schedule' 'python-pyserial'
          'python-url-normalize' 'python-xkbcommon' 'python-xlib' 'python-pywayland'
          'python-fast-diff-match-patch' 'python-fuzzysearch')
-makedepends=('git' 'meson' 'ninja' 'cargo' 'clang' 'gettext'
+makedepends=('git' 'meson' 'ninja' 'gettext' 'nlohmann-json' 'libevdev' 'dbus'
              'python-lxml' 'python-l2m4m' 'python-markdown-link-attr-modifier'
              'python-mdx-gh-links' 'python-mdx-truly-sane-lists' 'python-pymdown-extensions')
 optdepends=('linda-keyd: keyboard commands on Wayland (update it together with Linda)'
@@ -89,23 +96,19 @@ EOF
     if [ "$sum" != "$_openevv_patches_sum" ]; then
         printf '\n==> ERROR: Linda changed its OpenEVV patches: update linda-openevv.\n' >&2; bad=1
     fi
+    sum=$(cd linda/packaging/mathcat && cat source.json Cargo.lock catch-panics.patch install.sh | sha256sum | cut -d' ' -f1)
+    if [ "$sum" != "$_mathcat_sum" ]; then
+        printf '\n==> ERROR: Linda changed its MathCAT packaging (packaging/mathcat): update linda-mathcat-4c.\n' >&2; bad=1
+    fi
     [ $bad = 0 ] || printf '    Update the package named, then the matching lines at the top of this PKGBUILD.\n\n' >&2
     return $bad
 }
 
 prepare() {
     _check_pins
-
-    # The engine's crates, downloaded now so the build itself runs offline. All platforms, not
-    # just this one: Linda's tools/cargo-libraries runs `cargo metadata --offline` to find MathCAT's
-    # rules, and that needs every crate in Cargo.lock, Windows ones included.
-    cd "$srcdir/linda/engine"
-    export CARGO_HOME="$srcdir/cargo-home"
-    cargo fetch --locked
 }
 
 build() {
-    export CARGO_HOME="$srcdir/cargo-home"
     arch-meson "$srcdir/linda" "$srcdir/build" \
         -Dpython=/usr/bin/python3 \
         -Dprivate_modules=/usr/lib/linda/python \
@@ -113,19 +116,19 @@ build() {
         -Despeak_library=/usr/lib/linda/espeak-ng/lib/libespeak-ng.so.1 \
         -Despeak_data=/usr/lib/linda/espeak-ng/share/espeak-ng-data \
         -Dopenevv_driver=/usr/lib/linda/openevv \
+        -Dmathcat_library=/usr/lib/linda/mathcat/lib/libmathcat_c.so.$_mathcat_ver \
+        -Dmathcat_data=/usr/lib/linda/mathcat/share/mathcat \
         -Dkeyd_service=false
     meson compile -C "$srcdir/build"
 }
 
 check() {
-    export CARGO_HOME="$srcdir/cargo-home"
     # The suites openSUSE's package runs. The engine suite is left out: its key capture tests
     # need Linux 6.5+, and proddeb's build containers run on Debian's 6.1.
     meson test -C "$srcdir/build" --no-rebuild --print-errorlogs --suite portable --suite packaging
 }
 
 package() {
-    export CARGO_HOME="$srcdir/cargo-home"
     meson install -C "$srcdir/build" --no-rebuild --destdir "$pkgdir"
 
     # The helper belongs to linda-keyd (same path); don't ship a second copy.
@@ -138,10 +141,11 @@ package() {
 
     # Upstream's own install checks (packaging/obs/linda.spec.in).
     local f
-    for f in usr/share/linda/mathcatAssets/Rules/Languages/en/SimpleSpeak_Rules.yaml \
-             usr/share/linda/cldr/en.dic usr/share/doc/linda/en/userGuide.html; do
+    for f in usr/share/linda/cldr/en.dic usr/share/doc/linda/en/userGuide.html; do
         [ -s "$pkgdir/$f" ] || { echo "==> ERROR: $f is missing" >&2; return 1; }
     done
+    # MathCAT's rules now come from linda-mathcat-4c, not a copy inside Linda.
+    [ ! -e "$pkgdir/usr/share/linda/mathcatAssets" ] || { echo "==> ERROR: Linda shipped its own MathCAT rules" >&2; return 1; }
 
     install -Dm644 "$srcdir/linda/copying.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

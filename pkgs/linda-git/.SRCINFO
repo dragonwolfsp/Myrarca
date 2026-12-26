@@ -1,7 +1,7 @@
 pkgbase = linda-git
 	pkgdesc = NVDA screen reader on Linux (Linda)
-	pkgver = 2026.3.1.r1867.g07dd399
-	pkgrel = 3
+	pkgver = 2026.3.1.r1976.gfa442a1
+	pkgrel = 1
 	url = https://github.com/getlinda/linda
 	install = linda-git.install
 	arch = x86_64
@@ -10,9 +10,10 @@ pkgbase = linda-git
 	makedepends = git
 	makedepends = meson
 	makedepends = ninja
-	makedepends = cargo
-	makedepends = clang
 	makedepends = gettext
+	makedepends = nlohmann-json
+	makedepends = libevdev
+	makedepends = dbus
 	makedepends = python-lxml
 	makedepends = python-l2m4m
 	makedepends = python-markdown-link-attr-modifier
@@ -34,6 +35,7 @@ pkgbase = linda-git
 	depends = linda-espeak-ng=1.53.0.r20261028.gb97de3c
 	depends = linda-openevv=0.7.r0.g7ffd754
 	depends = linda-configobj=5.1.0.r20241128.g9c8a0a8
+	depends = linda-mathcat-4c=0.7.2
 	depends = python-cryptography
 	depends = python-detect-secrets
 	depends = python-markdown

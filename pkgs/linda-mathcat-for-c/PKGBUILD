@@ -1,0 +1,68 @@
+# Maintainer: animmyrath <contact@dragonwolfsp.com>
+#
+# MathCAT's C interface and its rules (speech, braille and navigation for maths), the way Linda
+# builds it: Linda pins MathCATForC to one commit, with its own Cargo.lock, a patch that stops a
+# Rust panic from taking down the screen reader, and its install script.
+#
+# PINS: copy these from Linda's packaging/mathcat/ when linda-git's PKGBUILD says MathCAT moved:
+#   source.json         -> pkgver, _commit and the first sha256sum
+#   Cargo.lock, catch-panics.patch, install.sh -> the files next to this PKGBUILD (then updpkgsums)
+# Linda's openSUSE package calls this mathcat-for-c. Here it's linda-mathcat-4c and lives under
+# /usr/lib/linda/mathcat, like linda-espeak-ng: it's patched and pinned for Linda, so it shouldn't
+# take the system-wide name or paths a plain MathCAT package would want.
+pkgname=linda-mathcat-4c
+pkgver=0.7.2
+pkgrel=1
+_commit=d6b7ecce8e83ea11775fb1cc3c92b386de1957cb
+pkgdesc='MathCAT C interface and rules for mathematical speech, braille and navigation (as Linda uses it)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/daisy/MathCATForC'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+source=("MathCATForC-$pkgver.tar.gz::https://codeload.github.com/daisy/MathCATForC/tar.gz/$_commit"
+        'Cargo.lock' 'catch-panics.patch' 'install.sh')
+sha256sums=('2849c4a21312ac8e84401a33334a2ae077557d19f48e54b764cc32eed2689be9'
+            '8034ea2ecb9d14d62b439c08a1790e92615e8d1ede8fba8edc8fd3ff3685b1a5'
+            'd3537d790e1b9bf689bb9bd74527305da0c9aa759d357074baaacc92ad6e3df8'
+            '872d00b07f461c29dadba02a97a0c5208d5f5ec7e7fce1f3ab876cf55132785f')
+
+prepare() {
+    cd "MathCATForC-$_commit/"
+    patch -Np1 -i ../catch-panics.patch
+    cp ../Cargo.lock Cargo.lock
+    # Vendored like Linda's openSUSE build, so the build runs offline. --versioned-dirs gives
+    # vendor/mathcat-0.7.2, which install.sh copies the rules from.
+    export CARGO_HOME="$srcdir/cargo-home"
+    cargo vendor --locked --versioned-dirs vendor > /dev/null
+    mkdir -p .cargo
+    cat > .cargo/config.toml <<'EOF'
+[source.crates-io]
+replace-with = "vendored-sources"
+[source.vendored-sources]
+directory = "vendor"
+EOF
+}
+
+build() {
+    cd "MathCATForC-$_commit/"
+    export CARGO_HOME="$srcdir/cargo-home" CARGO_TARGET_DIR=target
+    cargo build --frozen --release
+}
+
+check() {
+    cd "MathCATForC-$_commit/"
+    export CARGO_HOME="$srcdir/cargo-home" CARGO_TARGET_DIR=target
+    cargo test --frozen --release --lib
+}
+
+package() {
+    cd "MathCATForC-$_commit/"
+    local root="$pkgdir/usr/lib/linda/mathcat"
+    sh ../install.sh target/release/liblibmathcat_c.so "vendor/mathcat-$pkgver" \
+        "$root/lib" "$root/share"
+    # install.sh puts the licences next to the rules; move them where Arch keeps licences.
+    install -dm755 "$pkgdir/usr/share/licenses"
+    mv "$root/share/licenses/mathcat-for-c" "$pkgdir/usr/share/licenses/$pkgname"
+    rmdir "$root/share/licenses"
+}

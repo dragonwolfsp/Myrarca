@@ -1,0 +1,21 @@
+pkgbase = linda-mathcat-4c
+	pkgdesc = MathCAT C interface and rules for mathematical speech, braille and navigation (as Linda uses it)
+	pkgver = 0.7.2
+	pkgrel = 1
+	url = https://github.com/daisy/MathCATForC
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = cargo
+	depends = gcc-libs
+	depends = glibc
+	source = MathCATForC-0.7.2.tar.gz::https://codeload.github.com/daisy/MathCATForC/tar.gz/d6b7ecce8e83ea11775fb1cc3c92b386de1957cb
+	source = Cargo.lock
+	source = catch-panics.patch
+	source = install.sh
+	sha256sums = 2849c4a21312ac8e84401a33334a2ae077557d19f48e54b764cc32eed2689be9
+	sha256sums = 8034ea2ecb9d14d62b439c08a1790e92615e8d1ede8fba8edc8fd3ff3685b1a5
+	sha256sums = d3537d790e1b9bf689bb9bd74527305da0c9aa759d357074baaacc92ad6e3df8
+	sha256sums = 872d00b07f461c29dadba02a97a0c5208d5f5ec7e7fce1f3ab876cf55132785f
+
+pkgname = linda-mathcat-4c
