@@ -19,7 +19,7 @@
 # Since December 2026 Linda's engine is C++20 (no more Rust/Cargo here).
 
 pkgname=linda-git
-pkgver=2026.3.1.r1976.gfa442a1
+pkgver=2026.3.1.r1985.gca81ee5
 pkgrel=1
 pkgdesc='NVDA screen reader on Linux (Linda)'
 arch=('x86_64' 'aarch64')
