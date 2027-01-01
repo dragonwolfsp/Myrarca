@@ -1,6 +1,6 @@
 pkgbase = linda-git
 	pkgdesc = NVDA screen reader on Linux (Linda)
-	pkgver = 2026.3.1.r1985.gca81ee5
+	pkgver = 2026.3.1.r2077.gf8bdc08
 	pkgrel = 1
 	url = https://github.com/getlinda/linda
 	install = linda-git.install
